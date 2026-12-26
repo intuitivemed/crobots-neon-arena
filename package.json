@@ -1,0 +1,14 @@
+{
+  "name": "crobots-neon-league",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1",
+    "jose": "6.3.1",
+    "three": "0.183.2"
+  }
+}

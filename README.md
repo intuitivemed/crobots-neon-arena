@@ -1,2 +1,13 @@
-# crobots-neon-arena
-CROBOTS Neon Arena / Neon League: an interactive browser programming game with a virtual arena and private saved programs.
+# CROBOTS Neon League
+
+Vercel-hosted, local-browser fictional arena, derived from the private Neon Arena. Public game spec in `public/PROGRAMMING.md`, machine-readable rules in `public/game-spec.json`. Original simulator and bounded interpreter in `public/engine.js`; no untrusted program is executed by the backend. The backend compiles only to validate private saved robot source. User-created versions live in an account-scoped private Blob. A 256-bit server-generated bearer access key enables sign-in without emails or a password database. Secure 7-day signed HTTP-only session cookies. Keys are shown once, never stored plaintext server-side, and cannot be recovered. A lost key means lost access. Users may delete their workspace using the key, and export their code privately. No external AI API.
+
+Vercel required environment: `BLOB_READ_WRITE_TOKEN` (private store) and `LEAGUE_SESSION_SECRET` (sensitive random signing key). Never commit either. The game tests run in the browser. No public leaderboard or server-side competition service is claimed. Test using `npm test`.
+
+## Play and contribute
+
+Play the hosted game at https://crobots-neon-league.vercel.app/.
+
+Requires Node.js 24. Clone the source, run `npm ci`, `npm test`, and `npm run build`. The generated `public/` site can be served locally for guest play. Private workspace sign-in requires an independently configured Vercel deployment and private Blob store; do not reuse production credentials.
+
+To propose changes, fork this repository, make a feature branch, test your changes, and open a pull request against `main`. Only the repository owner or explicitly authorized maintainers merge changes. Public access to the source is not permission to access player workspaces. Never commit keys, private programs, secrets, or production data.

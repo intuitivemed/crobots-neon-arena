@@ -1,0 +1,1 @@
+import {mkdir,copyFile} from 'node:fs/promises';await mkdir('public/vendor',{recursive:true});for(const name of ['three.core.min.js','three.module.min.js'])await copyFile('node_modules/three/build/'+name,'public/vendor/'+name);await copyFile('node_modules/three/LICENSE','public/vendor/LICENSE');

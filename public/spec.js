@@ -1,0 +1,1 @@
+document.getElementById('copyGuide').onclick=async()=>{const status=document.getElementById('copyStatus');try{const r=await fetch('./PROGRAMMING.md');if(!r.ok)throw Error('Guide unavailable');await navigator.clipboard.writeText(await r.text());status.textContent='Copied full guide.';}catch{status.textContent='Use the Markdown download link.';}};
