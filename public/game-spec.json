@@ -1,1 +1,201 @@
-{"specVersion":"neon-1.0","scope":"fictional browser game only","sourceOfTruth":"engine.js","program":{"language":"bounded C-like VM","maxSourceChars":24000,"maxCompiledInstructions":4000,"maxStackEntries":256,"maxRobotNameChars":18,"integerRange":[-2147483648,2147483647],"instructionsPerActiveRobotPerWorldTick":60,"supportedStatements":["int declaration","assignment","if/else","while","break","continue","return","comments"],"operators":["+","-","*","/","%","<","<=",">",">=","==","!=","&&","||","!"],"unsupported":["arrays","for loops","user functions","strings","pointers","JavaScript","external hardware","network","filesystem"]},"board":{"size":[100,100],"legalPosition":[3,97],"startIntegrity":100,"startPositions":[[18,18],[82,18],[82,82],[18,82]],"seedRotatesStartPositions":true,"directions":{"0":"+x","90":"+y","180":"-x","270":"-y"},"maxSpeedGameUnitsPerTick":0.72,"maxTurnDegreesPerTick":18,"wallDamage":false,"worldUpdatesAfterInstructionBudget":true,"matchLimitWorldTicks":2200},"energyPulse":{"maxGameRange":90,"maxActiveTokens":2,"cooldownWorldTicks":15,"effectRadiusGameUnits":7,"maxIntegrityLoss":30},"builtins":{"scan":{"args":["direction","halfWidth"],"halfWidthLimits":[1,45],"rangeCutoff":100,"returns":"nearest rounded game echo, or 0"},"drive":{"args":["direction","throttle"],"throttleLimits":[0,100]},"cannon":{"args":["direction","range"],"returns":"1 accepted, 0 otherwise"},"forecast_pulse":{"args":[],"returns":"1 accepted game-only prediction from recent narrow scans, 0 otherwise"},"loc_x":{"args":[]},"loc_y":{"args":[]},"heading":{"args":[]},"speed":{"args":[],"returns":"game velocity times 100, rounded"},"damage":{"args":[],"returns":"100 minus remaining integrity"},"rand":{"args":["n"],"returns":"seeded integer from 0 to n-1, clamped n"},"abs":{"args":["n"]},"sqrt":{"args":["n"]}},"endRules":{"lastActiveRobotWins":true,"atTimeLimit":["remaining integrity","game score","draw if equal"]},"testing":{"modes":["duel","ffa"],"duelPairs":6,"duelStartingOrdersPerSeed":2,"browserLocal":true,"publicLeaderboard":false,"robotFileFormat":"neon-robot-v1","resultsFormat":"neon-tournament-v1"}}
+{
+  "specVersion": "neon-1.0",
+  "scope": "fictional browser game only",
+  "sourceOfTruth": "engine.js",
+  "program": {
+    "language": "bounded C-like VM",
+    "maxSourceChars": 24000,
+    "maxCompiledInstructions": 4000,
+    "maxStackEntries": 256,
+    "maxRobotNameChars": 18,
+    "integerRange": [
+      -2147483648,
+      2147483647
+    ],
+    "instructionsPerActiveRobotPerWorldTick": 60,
+    "supportedStatements": [
+      "int declaration",
+      "assignment",
+      "if/else",
+      "while",
+      "break",
+      "continue",
+      "return",
+      "comments"
+    ],
+    "operators": [
+      "+",
+      "-",
+      "*",
+      "/",
+      "%",
+      "<",
+      "<=",
+      ">",
+      ">=",
+      "==",
+      "!=",
+      "&&",
+      "||",
+      "!"
+    ],
+    "unsupported": [
+      "arrays",
+      "for loops",
+      "user functions",
+      "strings",
+      "pointers",
+      "JavaScript",
+      "external hardware",
+      "network",
+      "filesystem"
+    ]
+  },
+  "board": {
+    "size": [
+      100,
+      100
+    ],
+    "legalPosition": [
+      3,
+      97
+    ],
+    "startIntegrity": 100,
+    "startPositions": [
+      [
+        18,
+        18
+      ],
+      [
+        82,
+        18
+      ],
+      [
+        82,
+        82
+      ],
+      [
+        18,
+        82
+      ]
+    ],
+    "seedRotatesStartPositions": true,
+    "directions": {
+      "0": "+x",
+      "90": "+y",
+      "180": "-x",
+      "270": "-y"
+    },
+    "maxSpeedGameUnitsPerTick": 0.72,
+    "maxTurnDegreesPerTick": 18,
+    "wallDamage": false,
+    "worldUpdatesAfterInstructionBudget": true,
+    "matchLimitWorldTicks": 2200
+  },
+  "energyPulse": {
+    "maxGameRange": 90,
+    "maxActiveTokens": 2,
+    "cooldownWorldTicks": 15,
+    "effectRadiusGameUnits": 7,
+    "maxIntegrityLoss": 30
+  },
+  "builtins": {
+    "scan": {
+      "args": [
+        "direction",
+        "halfWidth"
+      ],
+      "halfWidthLimits": [
+        1,
+        45
+      ],
+      "rangeCutoff": 100,
+      "returns": "nearest rounded game echo, or 0"
+    },
+    "drive": {
+      "args": [
+        "direction",
+        "throttle"
+      ],
+      "throttleLimits": [
+        0,
+        100
+      ]
+    },
+    "cannon": {
+      "args": [
+        "direction",
+        "range"
+      ],
+      "returns": "1 accepted, 0 otherwise"
+    },
+    "forecast_pulse": {
+      "args": [],
+      "returns": "1 accepted game-only prediction from recent narrow scans, 0 otherwise"
+    },
+    "loc_x": {
+      "args": []
+    },
+    "loc_y": {
+      "args": []
+    },
+    "heading": {
+      "args": []
+    },
+    "speed": {
+      "args": [],
+      "returns": "game velocity times 100, rounded"
+    },
+    "damage": {
+      "args": [],
+      "returns": "100 minus remaining integrity"
+    },
+    "rand": {
+      "args": [
+        "n"
+      ],
+      "returns": "seeded integer from 0 to n-1, clamped n"
+    },
+    "abs": {
+      "args": [
+        "n"
+      ]
+    },
+    "sqrt": {
+      "args": [
+        "n"
+      ]
+    }
+  },
+  "endRules": {
+    "lastActiveRobotWins": true,
+    "atTimeLimit": [
+      "remaining integrity",
+      "game score",
+      "draw if equal"
+    ]
+  },
+  "testing": {
+    "modes": [
+      "duel",
+      "ffa"
+    ],
+    "duelPairs": 6,
+    "duelStartingOrdersPerSeed": 2,
+    "browserLocal": true,
+    "publicLeaderboard": false,
+    "robotFileFormat": "neon-robot-v1",
+    "resultsFormat": "neon-tournament-v1"
+  },
+  "largeArena": {
+    "specVersion": "neon-1.1",
+    "minimumCompetitors": 2,
+    "maximumCompetitors": 1000,
+    "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5\u201395 range; same 100 \u00d7 100 board",
+    "sameVirtualInstructionsPerTick": 60,
+    "rendering": "Overhead canvas, worker-based simulation; timing never changes VM budget",
+    "resultsFormat": "neon-mass-results-v1",
+    "privateSavedProgramLimit": 24,
+    "copiesAreIndependent": true
+  }
+}

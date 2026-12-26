@@ -1,0 +1,7 @@
+import {performance} from 'node:perf_hooks';
+import {newMatch,step,PRESETS,result} from '../public/engine.js';
+const cases=[4,32,100,250,500,1000];
+const ms=(x)=>Math.round(x*100)/100;
+const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.ceil(a.length*p)-1)];
+for(const n of cases){const entries=Array.from({length:n},(_,i)=>({name:`Robot ${i+1}`,code:PRESETS[i%4].code}));const m=newMatch(entries,42);let times=[],initialAlive=n;const start=performance.now();while(!m.over){const t=performance.now();step(m);times.push(performance.now()-t);}const elapsed=performance.now()-start;const early=times.slice(0,Math.min(10,times.length));console.log(JSON.stringify({n,workload:'mixed presets',ticks:m.tick,elapsedMs:ms(elapsed),earlyMeanMs:ms(early.reduce((a,b)=>a+b,0)/early.length),earlyP95Ms:ms(percentile(early,.95)),peakMs:ms(Math.max(...times)),meanMs:ms(elapsed/m.tick),remaining:m.bots.filter(b=>b.alive).length,winner:m.winner}));}
+for(const n of [100,500,1000]){const entries=Array.from({length:n},(_,i)=>({name:`Probe ${i+1}`,code:'int main(){int d=0; while(1){ scan(d,30); d=(d+60)%360; }}'}));const m=newMatch(entries,42);const times=[];for(let i=0;i<25;i++){const t=performance.now();step(m);times.push(performance.now()-t);}console.log(JSON.stringify({n,workload:'scan-only, all alive',ticks:m.tick,meanMs:ms(times.slice(5).reduce((a,b)=>a+b,0)/20),p95Ms:ms(percentile(times.slice(5),.95)),peakMs:ms(Math.max(...times))}));}

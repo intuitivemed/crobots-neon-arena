@@ -1,5 +1,6 @@
 // Original, educational game implementation. All quantities are fictional arena units.
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
+export const MAX_MATCH_ROBOTS=1000;
 export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f'];
 export const PRESETS=[
 { name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
@@ -610,9 +611,13 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
 export function newMatch(entries,seed=42){
+ if(!Array.isArray(entries)||entries.length<2||entries.length>MAX_MATCH_ROBOTS)throw Error('Matches require 2–1,000 virtual robots.');
  const random=rng(seed), points=[[18,18],[82,18],[82,82],[18,82]],offset=Math.floor(random()*4);
- const bots=entries.map((e,i)=>{let [x,y]=points[(i+offset)%4];return{
-   id:i,name:e.name,color:COLORS[i],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,health:100,alive:true,code:compile(e.code),
+ // Keep original 2–4-player seeded starts unchanged. Larger games distribute tokens on distinct shuffled grid cells.
+ if(entries.length>4){const side=Math.ceil(Math.sqrt(entries.length));points.length=0;for(let y=0;y<side;y++)for(let x=0;x<side;x++)points.push([5+90*(x+.5)/side,5+90*(y+.5)/side]);for(let i=points.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[points[i],points[j]]=[points[j],points[i]]}}
+ const compiled=new Map();
+ const bots=entries.map((e,i)=>{let [x,y]=points[(i+offset)%points.length];if(!compiled.has(e.code))compiled.set(e.code,compile(e.code));return{
+   id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,health:100,alive:true,code:compiled.get(e.code),
    vm:{pc:0,stack:[],vars:{},cycles:0,halted:false,line:1},reloading:0,scanAngle:0,scanWidth:0,scanFlash:0,turret:0,fireFlash:0,hitFlash:0,scans:0,shots:0,forecasts:0,echoes:[],damageDealt:0,eliminated:0,active:0,last:'Ready'
  }});
  return {seed,random,bots,tick:0,round:0,projectiles:[],events:[],history:[],over:false,winner:null};
@@ -624,7 +629,10 @@ function signal(m,type,b,extra={}){
 function builtin(m,b,name,args){
  switch(name){
  case 'scan':{const d=norm(args[0]),w=clamp(Math.abs(args[1]),1,45);b.scanAngle=d;b.scanWidth=w;b.scanFlash=8;b.scans++;let nearest=Infinity;
- for(const other of m.bots){if(!other.alive||other===b)continue;const a=norm(Math.atan2(other.y-b.y,other.x-b.x)*180/Math.PI);if(diff(a,d)<=w&&dist(b,other)<nearest)nearest=dist(b,other)}
+ let nearby=m.largeScanCache?.[b.id];
+ if(m.largeScanCache&&!nearby){nearby=[];for(const other of m.bots){if(!other.alive||other===b)continue;const r=dist(b,other);if(r<100)nearby.push(norm(Math.atan2(other.y-b.y,other.x-b.x)*180/Math.PI),r)}m.largeScanCache[b.id]=nearby;}
+ if(nearby){for(let i=0;i<nearby.length;i+=2)if(nearby[i+1]<nearest&&diff(nearby[i],d)<=w)nearest=nearby[i+1];}
+ else for(const other of m.bots){if(!other.alive||other===b)continue;const a=norm(Math.atan2(other.y-b.y,other.x-b.x)*180/Math.PI);if(diff(a,d)<=w&&dist(b,other)<nearest)nearest=dist(b,other)}
  const result=nearest<100?Math.round(nearest):0;
  // Keep only a coarse estimate derived from the toy scan itself, never the other robot's state.
  if(result && w<=6){
@@ -683,7 +691,9 @@ function hurt(m,b,amount,owner,x,y){
 export function step(m){
  if(m.over)return;
  m.events=[];
+ m.largeScanCache=m.bots.length>32?[]:null;
  for(let r=0;r<SLOTS;r++){for(const bot of m.bots)if(bot.alive)instruction(m,bot);m.round++}
+ m.largeScanCache=null;
  m.tick++;
  for(const b of m.bots){
  if(b.reloading)b.reloading--;b.scanFlash=Math.max(0,b.scanFlash-1);b.fireFlash=Math.max(0,b.fireFlash-1);b.hitFlash=Math.max(0,b.hitFlash-1);

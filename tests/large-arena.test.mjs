@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {MAX_MATCH_ROBOTS,PRESETS,newMatch,step,result,SLOTS} from '../public/engine.js';
+const entrants=n=>Array.from({length:n},(_,i)=>({name:'Robot '+i,code:PRESETS[i%4].code}));
+test('large virtual arena has unique deterministic starts and equal VM slots',()=>{const n=MAX_MATCH_ROBOTS,a=newMatch(entrants(n),42),b=newMatch(entrants(n),42);assert.equal(a.bots.length,1000);assert.equal(new Set(a.bots.map(x=>`${x.x},${x.y}`)).size,1000);assert.deepEqual(a.bots.map(x=>[x.x,x.y]),b.bots.map(x=>[x.x,x.y]));step(a);step(b);assert.deepEqual(result(a),result(b));assert.ok(a.bots.every(x=>x.vm.cycles===SLOTS&&x.color));assert.throws(()=>newMatch(entrants(1001),42));assert.throws(()=>newMatch(entrants(1),42));});
+test('1,000 stock virtual competitors complete a whole seeded match',()=>{const m=newMatch(entrants(1000),42);while(!m.over)step(m);assert.equal(result(m).bots.length,1000);assert.ok(m.tick<=2200);assert.ok(m.over);});
