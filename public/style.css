@@ -49,3 +49,6 @@
 .saved-robot .robot-actions .danger{color:#f6b0a1}
 @media(max-width:850px){.workshop-grid{grid-template-columns:1fr}.workshop-library .saved-robots{max-height:300px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.workshop-library,.workshop-editor{padding:12px}}
 @media(max-width:480px){.workshop-test a{font-size:13px}.workshop-test button,.workshop-actions button,.template-bar button{padding:8px;font-size:12px}.workshop-library .saved-robots{grid-template-columns:1fr}.robot-fields label{flex-basis:100%!important}.topright{flex-wrap:wrap;justify-content:flex-start}.workshop-heading h3{font-size:18px}.draft-badge{font-size:10px;white-space:normal}}
+
+/* Compact name badges, placed in clear screen space by the renderer. */
+.robot-label{min-width:0;padding:2px 4px;background:#08121ab0;border-color:color-mix(in srgb,var(--color) 70%,transparent);border-radius:3px;font-size:10px}.robot-label i{height:2px;margin-top:2px}.robot-label .hp-value{display:inline}.robot-label[hidden]{display:none!important}@media(max-width:680px){.robot-label{font-size:9px;line-height:1.15;padding:2px 3px}.robot-label .hp-value{display:none}}
