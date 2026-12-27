@@ -14,7 +14,7 @@ To propose changes, fork this repository, make a feature branch, test your chang
 
 ## Custom lineups
 
-Open **Custom lineup · 2–1,000** from the home page. Enter any integer total to mix presets evenly, or set each program’s copy count independently. Add more copies of a preset at any time, including after clearing the lineup. Every copy is a separate virtual competitor with independent game state and a unique numbered display name within its program name. The five-slot workshop includes Metronome as a built-in preset alongside the original four. The custom arena defaults to one copy of each and uses classic 3D for small matches or a zoomable overhead view for large matches.
+Open **Custom lineup · 2–1,000** from the home page. Enter any integer total to mix presets evenly, or set each program’s copy count independently. Add more copies of a preset at any time, including after clearing the lineup. Every copy is a separate virtual competitor with independent game state and a unique numbered display name within its program name. The five-slot workshop includes Metronome as a built-in preset alongside the original four. The custom arena defaults to one copy of each and uses classic 3D for small matches or a zoomable overhead view for large matches. The rocket-style visual exhaust scales with the virtual drive percentage in both views; it does not alter the game rules.
 
 ## Large-arena benchmark
 
