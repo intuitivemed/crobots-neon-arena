@@ -4,7 +4,7 @@ This is a fictional, local browser programming game with a bounded, original C-l
 
 ## Workflow for humans and coding assistants
 
-1. Start a new robot in the **Robot workshop** or load a saved program. Paste or import code, name it, select **Check code**, then **Save robot** or **Save changes**. Use **Save as copy** to keep the original. Apply it to a six-slot test arena, or add it to the Large arena.
+1. Start a new robot in the **Robot workshop** or load a saved program. Paste or import code, name it, select **Check code**, then **Save robot** or **Save changes**. Use **Save as copy** to keep the original. Apply it to a seven-slot test arena, or add it to the Large arena.
 2. Sign in to a personal workspace to save up to 24 distinct versions. Your robots remain saved after signing out or after the seven-day browser session expires. The account uses a long randomly generated access key, not an email address. Store the key privately. Never share it with an AI or put it in source code.
 3. Run a seeded one-on-one round robin (both starting orders per opponent pair and seed) or all-roster game tournament. Export the JSON results for analysis in an AI chat; it contains program snapshots. Tests happen on your own browser, so no AI API service is called.
 4. Revise one change at a time, keep prior versions, and compare the same base seeds. A tournament result measures only this toy game's rules. Share robot JSON voluntarily with other players; private libraries are not publicly listed.

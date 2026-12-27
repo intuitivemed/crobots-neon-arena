@@ -21,7 +21,7 @@ test('mass page controls build an eight-robot duplicate lineup',async()=>{
  globalThis.Worker=class{postMessage(data){messages.push(data)}terminate(){}};
  const el=id=>document.getElementById(id);
  el('massSeed').value='42';el('quickSize').value='17';
- await import('../public/mass.js');assert.equal(messages[0].type,'init');assert.equal(messages[0].entries.length,6);assert.equal(messages[0].entries[4].name,"Metronome");assert.equal(messages[0].entries[5].name,"Pinwheel");
+ await import('../public/mass.js');assert.equal(messages[0].type,'init');assert.equal(messages[0].entries.length,7);assert.equal(messages[0].entries[4].name,"Metronome");assert.equal(messages[0].entries[5].name,"Pinwheel");assert.equal(messages[0].entries[6].name,"Cornerman");
  el('balanced').onclick();assert.match(el('total').textContent,/17 robots/);
  el('clear').onclick();assert.equal(el('setup').disabled,true);
  el('presetChoice').value='0';el('presetQty').value='5';el('addPreset').onclick();
