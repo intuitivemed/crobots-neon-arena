@@ -1,7 +1,7 @@
 // Decorative arcade exhaust only. The virtual drive percentage changes pixels, not game state.
 export function plumeStyle(drive){
  const p=Math.max(0,Math.min(1,(Number(drive)||0)/100));
- return {visible:p>0,length:1.2+5.8*p,width:.28+.44*p,opacity:.32+.48*p};
+ return {visible:p>0,length:(1.2+5.8*p)*.4,width:(.28+.44*p)*.4,opacity:.32+.48*p};
 }
 export function addHoverShell(THREE,group,mesh,box,paint,glow,metal,dark,joint){
  // Beveled, wedge-shaped game-art shell. Forward point and broad rear give the pod a spacecraft silhouette.
