@@ -4,7 +4,7 @@ import {layout3DLabels} from './arena-labels.js';
 import {PRESETS,COLORS,compile,newMatch,step,result,SLOTS,RELOAD,LIMIT,SPEC_VERSION,upgradeRoster} from './engine.js';
 const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180;
 const PROFILES=[
- {title:'The Hunter',description:'Searches for virtual board echoes, refines the observed sector, and approaches distant pieces faster while saving finite game fuel near them.',speed:'10% searching · distance-based pursuit'},
+ {title:'The Hunter',description:'Searches for virtual board echoes, checks a narrower sector and uses the existing game prediction option; approaches distant pieces faster and conserves fuel nearby.',speed:'10% searching · distance-based pursuit'},
  {title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
  {title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Saves finite game fuel by requesting less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
  {title:'The Perimeter Runner',description:'Circles the fictional arena at a steady 50% cruise with a tighter five-unit turn margin. Observes only the inward game-board quadrant in corners and half-board along sides.',speed:'50% cruising throttle'},
