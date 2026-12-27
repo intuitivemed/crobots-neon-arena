@@ -22,3 +22,6 @@ Run `node benchmarks/scaling.mjs` using Node 24 to reproduce mixed-preset full m
 
 ### Custom arena display
 Small custom lineups (2–32) default to the original-style 3D arena with enlarged tracked robot models, independent rotating cannon graphics and integrity labels. The overhead view is available at every size and is automatic above 32; zoom/pan reveals detailed markers for dense lineups. The Large graphics toggle only changes rendering, not the game rules.
+
+### Finite fuel (neon-1.2)
+All fictional game pieces start with 100 fuel. Fuel never regenerates. Movement cost per world tick is linear in effective throttle fraction; when empty, effective throttle is zero and existing game friction gradually stops motion. The gauge and `fuel()` report remaining reserve. No other game action consumes fuel. Match exports identify this ruleset.

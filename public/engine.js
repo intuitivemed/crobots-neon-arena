@@ -1,23 +1,11 @@
 // Original, educational game implementation. All quantities are fictional arena units.
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
+// Abstract game resource: all bots have the same fictional energy budget.
+export const FUEL_CAPACITY=100, FUEL_RECHARGE=0, SPEC_VERSION="neon-1.2";
 export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c','#ef74c9'];
 export const PRESETS=[
-{ name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
-int main() {
-  int d = 0;
-  int r = 0;
-  while (1) {
-    r = scan(d, 18);
-    if (r > 0) {
-      drive(d, 60);
-      cannon(d, r);
-    } else {
-      drive(d, 20);
-      d = (d + 18) % 360;
-    }
-  }
-}`},
+{ name:"SHARK", code:"// SHARK \u2014 fictional Neon League game piece, finite drive fuel.\nint main() {\n int d=0; int r=0; int a=0; int power=10;\n while(1) {\n  r=scan(d,18);\n  if(r>0){\n   // Refine the virtual game echo within its board sector.\n   a=d-12; r=scan(a,6);\n   if(r==0){a=d;r=scan(a,6);}\n   if(r==0){a=d+12;r=scan(a,6);}\n   if(r>0){\n    d=(a+360)%360;\n    // A distant game echo requests faster drive; nearby echoes conserve fuel.\n    power=10+r*12/10;\n    if(power>100)power=100;\n    drive(d,power);\n    cannon(d,r);\n   }else{drive(d,10);d=(d+36)%360;}\n  }else{\n   drive(d,10);\n   d=(d+36)%360;\n  }\n }\n}"},
 { name:"SharpShooter", code:`// SharpShooter: narrow scans plus a virtual board prediction.
 int main() {
   int d = 0;
@@ -43,51 +31,8 @@ int main() {
     drive(d, 100);
   }
 }`},
-{ name:"PHANTOM", code:"// PHANTOM V2 \u2014 fictional Neon League board-game program only.\n// Remember the last visible game sector; keep the board movement loop short.\nint main() {\n int d=0; int r=0; int best=0; int b=0; int a=0; int q=0;\n int locked=0; int cycles=0; int x=0; int y=0; int m=90;\n while(1){\n  cycles=cycles+1;\n  if(locked==0 || cycles>=4){\n   best=0; d=0; cycles=0;\n   while(d<360){\n    r=scan(d,30);\n    if(r>0 && (best==0 || r<best)){best=r;b=d;}\n    d=d+60;\n   }\n   locked=best>0;\n  }\n  if(locked){\n   r=scan(b,12);\n   if(r==0){\n    a=b-24;\n    r=scan(a,12);\n    if(r==0){a=b+24;r=scan(a,12);}\n    if(r>0)b=(a+360)%360;\n   }\n   if(r>0){\n    // Only the fictional game action; no external systems or physical data.\n    q=scan(b,6);\n    if(q==0){\n     a=b-9;q=scan(a,6);\n     if(q==0){a=b+9;q=scan(a,6);}\n     if(q>0)b=(a+360)%360;\n    }\n    if(q>0)cannon(b,q);\n    m=(b+180+-15)%360;\n   }else{locked=0;}\n  }\n  x=loc_x(); y=loc_y();\n  if(x<16){if(m>90 && m<270)m=(m<180)*90+(m>=180)*270;}\n  if(x>100-16){if(m<90 || m>270)m=(m<90)*90+(m>270)*270;}\n  if(y<16){if(m>180)m=(m<270)*180;}\n  if(y>100-16){if(m>0 && m<180)m=(m>=90)*180;}\n  if(x<16 && (m==90 || m==270))m=(m==90)*45+(m==270)*315;\n  if(x>100-16 && (m==90 || m==270))m=(m==90)*135+(m==270)*225;\n  drive(m,100);\n }\n}"},
-{ name:"PERIZOOM", code:`// PERIZOOM: clockwise patrol, one-pass game scan.
-int main() {
-  int leg = 0;
-  int d = 0;
-  int r = 0;
-  int x = 0;
-  int y = 0;
-  int wall = 0;
-  int inward = 0;
-  int sweep = 0;
-  if (loc_y() > 50) leg = 2;
-  while (1) {
-    if (leg == 0) {
-      if (loc_y() <= 9) leg = 1;
-    } else if (leg == 1) {
-      if (loc_x() >= 91) leg = 2;
-    } else if (leg == 2) {
-      if (loc_y() >= 91) leg = 3;
-    } else {
-      if (loc_x() <= 9) leg = 0;
-    }
-    drive((leg + 3) * 90, 100);
-
-    // Measure distance to the four fictional board edges.
-    x = loc_x();
-    y = loc_y();
-    wall = x;
-    inward = 0;
-    if (100 - x < wall) {
-      wall = 100 - x;
-      inward = 180;
-    }
-    if (y < wall) {
-      wall = y;
-      inward = 90;
-    }
-    if (100 - y < wall) inward = 270;
-    // One scan per loop, no second confirmation stage.
-    d = inward + sweep * 40 - 40;
-    sweep = (sweep + 1) % 3;
-    r = scan(d, 20);
-    if (r > 0) cannon(d, r);
-  }
-}`},
+{ name:"PHANTOM", code:"// PHANTOM \u2014 fictional Neon League board-game program with finite drive fuel.\n// Remember the last visible game sector; keep the board movement loop short.\nint main() {\n int d=0; int r=0; int best=0; int b=0; int a=0; int q=0;\n int locked=0; int cycles=0; int x=0; int y=0; int m=90; int power=0;\n while(1){\n  power=0;\n  cycles=cycles+1;\n  if(locked==0 || cycles>=4){\n   best=0; d=0; cycles=0;\n   while(d<360){\n    r=scan(d,30);\n    if(r>0 && (best==0 || r<best)){best=r;b=d;}\n    d=d+60;\n   }\n   locked=best>0;\n  }\n  if(locked){\n   r=scan(b,12);\n   if(r==0){\n    a=b-24;\n    r=scan(a,12);\n    if(r==0){a=b+24;r=scan(a,12);}\n    if(r>0)b=(a+360)%360;\n   }\n   if(r>0){\n    // Only the fictional game action; no external systems or physical data.\n    q=scan(b,6);\n    if(q==0){\n     a=b-9;q=scan(a,6);\n     if(q==0){a=b+9;q=scan(a,6);}\n     if(q>0)b=(a+360)%360;\n    }\n    if(q>0)cannon(b,q);\n    m=(b+180+-15)%360;\n    // Virtual game fuel: full drive at 30 board units or closer, slower farther away.\n    power=3000/r;\n    if(power>100)power=100;\n   }else{locked=0;}\n  }\n  x=loc_x(); y=loc_y();\n  if(x<16){if(m>90 && m<270)m=(m<180)*90+(m>=180)*270;}\n  if(x>100-16){if(m<90 || m>270)m=(m<90)*90+(m>270)*270;}\n  if(y<16){if(m>180)m=(m<270)*180;}\n  if(y>100-16){if(m>0 && m<180)m=(m>=90)*180;}\n  if(x<16 && (m==90 || m==270))m=(m==90)*45+(m==270)*315;\n  if(x>100-16 && (m==90 || m==270))m=(m==90)*135+(m==270)*225;\n  drive(m,power);\n }\n}"},
+{ name:"PERIZOOM", code:"// PERIZOOM: clockwise patrol, 25% cruising drive for finite game fuel.\nint main() {\n  int leg = 0;\n  int d = 0;\n  int r = 0;\n  int x = 0;\n  int y = 0;\n  int wall = 0;\n  int inward = 0;\n  int sweep = 0;\n  if (loc_y() > 50) leg = 2;\n  while (1) {\n    if (leg == 0) {\n      if (loc_y() <= 9) leg = 1;\n    } else if (leg == 1) {\n      if (loc_x() >= 91) leg = 2;\n    } else if (leg == 2) {\n      if (loc_y() >= 91) leg = 3;\n    } else {\n      if (loc_x() <= 9) leg = 0;\n    }\n    drive((leg + 3) * 90, 25);\n\n    // Measure distance to the four fictional board edges.\n    x = loc_x();\n    y = loc_y();\n    wall = x;\n    inward = 0;\n    if (100 - x < wall) {\n      wall = 100 - x;\n      inward = 180;\n    }\n    if (y < wall) {\n      wall = y;\n      inward = 90;\n    }\n    if (100 - y < wall) inward = 270;\n    // One scan per loop, no second confirmation stage.\n    d = inward + sweep * 40 - 40;\n    sweep = (sweep + 1) % 3;\n    r = scan(d, 20);\n    if (r > 0) cannon(d, r);\n  }\n}"},
 { name:"Metronome", code:`// METRONOME: a tracker that fires on a fixed 15-tick beat.
 // Every branch is padded to the same length (the "0;" and "!0;" fillers), so one pass of the
 // loop takes exactly 900 instruction slots = 15 world ticks. That gives it a clock, which the
@@ -172,6 +117,7 @@ cannon((b*10+5-10*e+u+5)/10,(hr+50)/100);
 { name:"Pinwheel", code:"// PINWHEEL: a virtual Neon League game piece. Reuses the existing game preset, with a looping board-motion pattern.\nint main() {\n  int d = 0;\n  int r = 0;\n  int a = 0; int i = 0; int h=0;\n  while (1) {\n    d = (d + 24) % 360;\n    r = scan(d, 24);\n    if (r > 0) {\n      // Confirm the game echo with a narrower sector.\n      r = 0;\n      a = d - 24;\n      while (a <= d + 24 && r == 0) {\n        r = scan(a, 6);\n        if (r > 0) {\n          // Predict a future cell using successive game echoes.\n          if (!forecast_pulse()) cannon(a, r);\n        } else {\n          a = a + 12;\n        }\n      }\n    }\n    if(i%16==0){h=(h+90)%360;drive(h,100);} i=i+1;\n  }\n}"}
 ];
 // Preserve customized saved programs; migrate only the unmodified original preset.
+const LEGACY_SHARK_CODE = "// SHARK: pursuit robot in the fictional arena.\nint main() {\n  int d = 0;\n  int r = 0;\n  while (1) {\n    r = scan(d, 18);\n    if (r > 0) {\n      drive(d, 60);\n      cannon(d, r);\n    } else {\n      drive(d, 20);\n      d = (d + 18) % 360;\n    }\n  }\n}";
 const LEGACY_VECTOR_CODE = `// A simple arena robot.
 int main() {
   int d = 0;
@@ -196,6 +142,7 @@ const LEGACY_EMBER_CODE = `int main() {
     drive(d, 55);
   }
 }`;
+const LEGACY_PHANTOM_V2_CODE = "// PHANTOM V2 \u2014 fictional Neon League board-game program only.\n// Remember the last visible game sector; keep the board movement loop short.\nint main() {\n int d=0; int r=0; int best=0; int b=0; int a=0; int q=0;\n int locked=0; int cycles=0; int x=0; int y=0; int m=90;\n while(1){\n  cycles=cycles+1;\n  if(locked==0 || cycles>=4){\n   best=0; d=0; cycles=0;\n   while(d<360){\n    r=scan(d,30);\n    if(r>0 && (best==0 || r<best)){best=r;b=d;}\n    d=d+60;\n   }\n   locked=best>0;\n  }\n  if(locked){\n   r=scan(b,12);\n   if(r==0){\n    a=b-24;\n    r=scan(a,12);\n    if(r==0){a=b+24;r=scan(a,12);}\n    if(r>0)b=(a+360)%360;\n   }\n   if(r>0){\n    // Only the fictional game action; no external systems or physical data.\n    q=scan(b,6);\n    if(q==0){\n     a=b-9;q=scan(a,6);\n     if(q==0){a=b+9;q=scan(a,6);}\n     if(q>0)b=(a+360)%360;\n    }\n    if(q>0)cannon(b,q);\n    m=(b+180+-15)%360;\n   }else{locked=0;}\n  }\n  x=loc_x(); y=loc_y();\n  if(x<16){if(m>90 && m<270)m=(m<180)*90+(m>=180)*270;}\n  if(x>100-16){if(m<90 || m>270)m=(m<90)*90+(m>270)*270;}\n  if(y<16){if(m>180)m=(m<270)*180;}\n  if(y>100-16){if(m>0 && m<180)m=(m>=90)*180;}\n  if(x<16 && (m==90 || m==270))m=(m==90)*45+(m==270)*315;\n  if(x>100-16 && (m==90 || m==270))m=(m==90)*135+(m==270)*225;\n  drive(m,100);\n }\n}";
 const LEGACY_PHANTOM_V1_CODE = "// PHANTOM: virtual arena keep-away and closest observed game token.\nint main() {\n  int d = 0;\n  int r = 0;\n  int best = 0;\n  int bestd = 0;\n  int move = 0;\n  int x = 0;\n  int y = 0;\n  int i = 0;\n  int candidate = 0;\n  int gap = 0;\n  int score = 999;\n  while (1) {\n    // Examine six sectors of the fictional board, choosing the closest echo.\n    best = 0;\n    d = 0;\n    while (d < 360) {\n      r = scan(d, 30);\n      if (r > 0 && (best == 0 || r < best)) {\n        best = r;\n        bestd = d;\n      }\n      d = d + 60;\n    }\n    if (best > 0) {\n      // This is a toy keep-away game: seek an open direction on the board.\n      move = (bestd + 180) % 360;\n      cannon(bestd, best);\n    }\n    x = loc_x();\n    y = loc_y();\n    score = 999;\n    // Pick among the eight game-board directions, avoiding edge-facing moves.\n    i = 0;\n    while (i < 360) {\n      if (!((x < 24 && i > 90 && i < 270) ||\n            (x > 76 && (i < 90 || i > 270)) ||\n            (y < 24 && i > 180) ||\n            (y > 76 && i > 0 && i < 180))) {\n        gap = abs(i - move);\n        if (gap > 180) gap = 360 - gap;\n        if (gap < score) {\n          score = gap;\n          candidate = i;\n        }\n      }\n      i = i + 45;\n    }\n    drive(candidate, 100);\n  }\n}";
 const LEGACY_PHANTOM_CODE = `int main() {
   int d = 120;
@@ -207,6 +154,7 @@ const LEGACY_PHANTOM_CODE = `int main() {
     drive(d + 90, 18);
   }
 }`;
+const LEGACY_PERIZOOM_CODE = "// PERIZOOM: clockwise patrol, one-pass game scan.\nint main() {\n  int leg = 0;\n  int d = 0;\n  int r = 0;\n  int x = 0;\n  int y = 0;\n  int wall = 0;\n  int inward = 0;\n  int sweep = 0;\n  if (loc_y() > 50) leg = 2;\n  while (1) {\n    if (leg == 0) {\n      if (loc_y() <= 9) leg = 1;\n    } else if (leg == 1) {\n      if (loc_x() >= 91) leg = 2;\n    } else if (leg == 2) {\n      if (loc_y() >= 91) leg = 3;\n    } else {\n      if (loc_x() <= 9) leg = 0;\n    }\n    drive((leg + 3) * 90, 100);\n\n    // Measure distance to the four fictional board edges.\n    x = loc_x();\n    y = loc_y();\n    wall = x;\n    inward = 0;\n    if (100 - x < wall) {\n      wall = 100 - x;\n      inward = 180;\n    }\n    if (y < wall) {\n      wall = y;\n      inward = 90;\n    }\n    if (100 - y < wall) inward = 270;\n    // One scan per loop, no second confirmation stage.\n    d = inward + sweep * 40 - 40;\n    sweep = (sweep + 1) % 3;\n    r = scan(d, 20);\n    if (r > 0) cannon(d, r);\n  }\n}";
 const LEGACY_ATLAS_CODE = `int main() {
   int d = 270;
   int r = 0;
@@ -574,23 +522,25 @@ int main() {
 }`;
 export function upgradeRoster(entries){
  return entries.map((e,i)=>{
+  if(i===0 && e.name==='SHARK' && e.code===LEGACY_SHARK_CODE)return {...PRESETS[0]};
   if(i===0 && e.name==='VECTOR'){
-   if(e.code===LEGACY_VECTOR_CODE || e.code===PRESETS[0].code.replace('// SHARK:', '// VECTOR:'))return {...PRESETS[0]};
+   if(e.code===LEGACY_VECTOR_CODE || e.code===LEGACY_SHARK_CODE.replace('// SHARK:', '// VECTOR:'))return {...PRESETS[0]};
    return {...e,name:PRESETS[0].name};
   }
   if(i===1 && e.name==='EMBER'){
    if(e.code===LEGACY_EMBER_CODE || e.code===LEGACY_EMBER_LOW_SPEED_CODE || e.code===LEGACY_EMBER_FULL_SPEED_CODE || e.code===PRESETS[1].code.replace('// SharpShooter:', '// EMBER:'))return {...PRESETS[1]};
    return {...e,name:PRESETS[1].name};
   }
-  if(i===2 && e.name==='PHANTOM' && (e.code===LEGACY_PHANTOM_V1_CODE || e.code===LEGACY_PHANTOM_CODE || e.code===LEGACY_PHANTOM_RETREAT_CODE || e.code===LEGACY_PHANTOM_LOW_SPEED_CODE || e.code===LEGACY_PHANTOM_FULL_SPEED_CODE))return {...PRESETS[2]};
+  if(i===2 && e.name==='PHANTOM' && (e.code===LEGACY_PHANTOM_V2_CODE || e.code===LEGACY_PHANTOM_V1_CODE || e.code===LEGACY_PHANTOM_CODE || e.code===LEGACY_PHANTOM_RETREAT_CODE || e.code===LEGACY_PHANTOM_LOW_SPEED_CODE || e.code===LEGACY_PHANTOM_FULL_SPEED_CODE))return {...PRESETS[2]};
+  if(i===3 && e.name==='PERIZOOM' && e.code===LEGACY_PERIZOOM_CODE)return {...PRESETS[3]};
   if(i===3 && e.name==='ATLAS'){
-   if(e.code===LEGACY_ATLAS_CODE || e.code===LEGACY_ATLAS_PATROL_CODE || e.code===LEGACY_ATLAS_LOW_SPEED_CODE || e.code===LEGACY_ATLAS_FULL_SPEED_CODE || e.code===PRESETS[3].code.replace('// PERIZOOM:', '// ATLAS:'))return {...PRESETS[3]};
+   if(e.code===LEGACY_ATLAS_CODE || e.code===LEGACY_ATLAS_PATROL_CODE || e.code===LEGACY_ATLAS_LOW_SPEED_CODE || e.code===LEGACY_ATLAS_FULL_SPEED_CODE || e.code===LEGACY_PERIZOOM_CODE.replace('// PERIZOOM:', '// ATLAS:'))return {...PRESETS[3]};
    return {...e,name:PRESETS[3].name};
   }
   return {...e};
  });
 }
-const ARITY={scan:2,cannon:2,forecast_pulse:0,drive:2,damage:0,loc_x:0,loc_y:0,speed:0,rand:1,abs:1,sqrt:1,heading:0};
+const ARITY={scan:2,cannon:2,forecast_pulse:0,drive:2,damage:0,loc_x:0,loc_y:0,speed:0,fuel:0,rand:1,abs:1,sqrt:1,heading:0};
 const precedence={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6};
 export function compile(src){
  if(src.length>24000)throw Error('Program is too long (24,000 characters maximum).');
@@ -649,7 +599,7 @@ export function newMatch(entries,seed=42){
  if(entries.length>4){const side=Math.ceil(Math.sqrt(entries.length));points.length=0;for(let y=0;y<side;y++)for(let x=0;x<side;x++)points.push([5+90*(x+.5)/side,5+90*(y+.5)/side]);for(let i=points.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[points[i],points[j]]=[points[j],points[i]]}}
  const compiled=new Map();
  const bots=entries.map((e,i)=>{let [x,y]=points[(i+offset)%points.length];if(!compiled.has(e.code))compiled.set(e.code,compile(e.code));return{
-   id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,health:100,alive:true,code:compiled.get(e.code),
+   id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,effectiveThrottle:0,fuel:FUEL_CAPACITY,health:100,alive:true,code:compiled.get(e.code),
    vm:{pc:0,stack:[],vars:{},cycles:0,halted:false,line:1},reloading:0,scanAngle:0,scanWidth:0,scanFlash:0,turret:0,fireFlash:0,hitFlash:0,scans:0,shots:0,forecasts:0,echoes:[],damageDealt:0,eliminated:0,active:0,last:'Ready'
  }});
  return {seed,random,bots,tick:0,round:0,projectiles:[],events:[],history:[],over:false,winner:null};
@@ -697,7 +647,7 @@ function builtin(m,b,name,args){
  if(accepted){b.forecasts++;b.last='Predicted game pulse';m.events.at(-1).forecast=true;}
  return accepted;
  }
- case 'damage':return 100-b.health;case 'loc_x':return Math.round(b.x);case 'loc_y':return Math.round(b.y);case 'speed':return Math.round(b.velocity*100);case 'heading':return Math.round(b.angle);
+ case 'fuel':return Math.floor(b.fuel+1e-9);case 'damage':return 100-b.health;case 'loc_x':return Math.round(b.x);case 'loc_y':return Math.round(b.y);case 'speed':return Math.round(b.velocity*100);case 'heading':return Math.round(b.angle);
  case 'rand':return Math.floor(m.random()*Math.max(1,Math.min(1000000,Math.abs(args[0]))));case 'abs':return Math.abs(args[0]);case 'sqrt':return Math.floor(Math.sqrt(Math.max(0,args[0])));
  default:return 0;
  }
@@ -718,7 +668,7 @@ function hurt(m,b,amount,owner,x,y){
  b.health-=n;b.hitFlash=7;b.last='Damage −'+n;
  if(owner!==null&&owner!==b.id)m.bots[owner].damageDealt+=n;
  signal(m,'hit',b,{amount:n,x,y});
- if(b.health<=0){b.alive=false;b.throttle=0;b.velocity=0;b.eliminated=m.tick;signal(m,'destroy',b,{x:b.x,y:b.y})}
+ if(b.health<=0){b.alive=false;b.throttle=0;b.effectiveThrottle=0;b.velocity=0;b.eliminated=m.tick;signal(m,'destroy',b,{x:b.x,y:b.y})}
 }
 export function step(m){
  if(m.over)return;
@@ -732,7 +682,12 @@ export function step(m){
  if(!b.alive)continue;
  if(m.tick===1)b.desired=b.angle;
  let turn=((b.desired-b.angle+540)%360)-180;b.angle=norm(b.angle+clamp(turn,-18,18));
- b.velocity+=(b.throttle/100*0.72-b.velocity)*0.18;
+ // A game resource, not a physical energy or propulsion model.
+ const available=b.fuel+FUEL_RECHARGE;
+ b.effectiveThrottle=Math.min(b.throttle,100*available);
+ b.fuel=clamp(available-b.effectiveThrottle/100,0,FUEL_CAPACITY);
+ if(b.fuel<1e-9)b.fuel=0;
+ b.velocity+=(b.effectiveThrottle/100*0.72-b.velocity)*0.18;
  let x=b.x+Math.cos(rad(b.angle))*b.velocity,y=b.y+Math.sin(rad(b.angle))*b.velocity;
  if(x<3||x>97||y<3||y>97){b.velocity*=0.3;b.desired=norm(b.angle+130);b.last='Boundary'}
  b.x=clamp(x,3,97);b.y=clamp(y,3,97);
@@ -748,4 +703,4 @@ export function step(m){
  const alive=m.bots.filter(b=>b.alive);
  if(alive.length<=1||m.tick>=LIMIT){m.over=true;const rank=[...m.bots].sort((a,b)=>b.health-a.health||b.damageDealt-a.damageDealt||a.id-b.id);m.winner=alive.length===1?alive[0].id:(rank[0].health===rank[1]?.health&&rank[0].damageDealt===rank[1]?.damageDealt?null:rank[0].id)}
 }
-export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,bots:m.bots.map(b=>({name:b.name,health:b.health,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}
+export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,bots:m.bots.map(b=>({name:b.name,health:b.health,fuel:Math.round(b.fuel*100)/100,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}

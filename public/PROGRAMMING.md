@@ -1,4 +1,4 @@
-# CROBOTS Neon League — virtual game programming specification v1.0
+# CROBOTS Neon League — virtual game programming specification v1.2
 
 This is a fictional, local browser programming game with a bounded, original C-like interpreter. It does not control real robots or hardware; quantities are arbitrary game units. Programs have no network, file, OS, or JavaScript access. The game is inspired by Tom Poindexter's 1985 CROBOTS, not a compatible implementation of its original compiler.
 
@@ -9,7 +9,7 @@ This is a fictional, local browser programming game with a bounded, original C-l
 3. Run a seeded one-on-one round robin (both starting orders per opponent pair and seed) or all-roster game tournament. Export the JSON results for analysis in an AI chat; it contains program snapshots. Tests happen on your own browser, so no AI API service is called.
 4. Revise one change at a time, keep prior versions, and compare the same base seeds. A tournament result measures only this toy game's rules. Share robot JSON voluntarily with other players; private libraries are not publicly listed.
 
-## Large arena (neon-1.1)
+## Large arena (neon-1.2)
 
 Open [Large arena](./mass.html) for 2–1,000 simultaneous virtual competitors. Choose from presets, load private saved programs, or import multiple portable robot JSON files. Enter copies per program; every copy has independent VM state. The 100 × 100 board is deliberately unchanged, so a 1,000-robot match is much more crowded than a four-robot game. For more than four pieces, unique initial positions come from a seed-shuffled grid of cell centers; the original two-to-four-player starts and rules remain unchanged. The virtual instruction budget stays 60 per living robot per tick, regardless of playback speed. A Web Worker runs the simulation and the display uses lightweight overhead drawing. Scan-heavy full-roster workloads can run slower than real time; the page shows engine milliseconds per tick. The standings show the top 50 for readability; exported results include all competitors and full program snapshots. Export only what you intend to share. Private libraries remain capped at 24 saved programs; 1,000 is the match capacity, not cloud storage capacity. Multiple imported files allow larger distinct lineups.
 
@@ -28,7 +28,7 @@ Open [Large arena](./mass.html) for 2–1,000 simultaneous virtual competitors. 
 | Initial places | (18,18), (82,18), (82,82), (18,82), rotated by seed |
 | Game degrees | 0 +x, 90 +y, 180 −x, 270 −y; normalize modulo 360 |
 | Start integrity | 100 per virtual piece |
-| Movement | 0–100% throttle; speed capped at 0.72 game units/tick; 18-degree turn limit per tick; speed approaches requested speed gradually |
+| Movement | 0–100% throttle; speed capped at 0.72 game units/tick; 18-degree turn limit per tick; speed approaches fuel-limited speed gradually. Fuel reserve 100, never regenerates, movement costs effective throttle/100 per tick (linear). If short of fuel, effective throttle falls automatically; at zero fuel drive is disabled and movement slows under existing game friction. Other game actions do not consume fuel. |
 | Boundary | Positions stay between 3 and 97; edge contact reduces speed and changes game heading, but doesn't remove integrity |
 | Virtual pulse maximum range | 90 game units; at most two active tokens; 15-world-tick cooldown |
 | Pulse effect | Game token arrives at its selected board location; affected pieces within 7 game units lose up to 30 integrity, with a smaller effect farther from the center |
@@ -42,12 +42,13 @@ There is no real projectile dynamics model, line-of-sight obstacle simulation, o
 | Function | Meaning |
 |---|---|
 | `scan(direction,width)` | Observe the nearest echo in a virtual board sector. Width is half-angle in game degrees clamped 1–45; nearest range rounded in game units, or 0 for none (100-unit detection cutoff). |
-| `drive(direction,throttle)` | Set movement intent. Throttle is 0–100, returns 1. |
+| `drive(direction,throttle)` | Set movement intent. Requested throttle is 0–100; returns 1. Fuel may limit effective throttle. |
 | `cannon(direction,range)` | Request an in-game energy token; returns 1 when accepted, 0 when blocked by game cooldown or token limit. |
 | `forecast_pulse()` | Optional toy game board hint from two recent narrow successful scans, available to all programs. Returns 1 when accepted, otherwise 0. |
 | `loc_x()`, `loc_y()` | Own board position, rounded to integer. |
 | `heading()` | Own game heading, rounded. |
 | `speed()` | Own current game velocity × 100, rounded. |
+| `fuel()` | Remaining game fuel, 0–100, rounded down. Updates once per world tick. |
 | `damage()` | Own lost integrity (100 − remaining integrity). |
 | `rand(n)` | Seeded integer from 0 to n−1 (absolute n, clamped to 1–1,000,000). |
 | `abs(n)`, `sqrt(n)` | Integer magnitude and nonnegative integer square root. |
