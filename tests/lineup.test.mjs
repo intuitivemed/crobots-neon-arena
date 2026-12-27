@@ -16,17 +16,17 @@ test('repeated saved program names are numbered across groups',()=>{
 });
 test('mass page controls build an eight-robot duplicate lineup',async()=>{
  const els=new Map(),messages=[];
- class Element{constructor(){this.children=[];this.value='';this.style={};this.textContent='';this.disabled=false;}append(...a){this.children.push(...a)}replaceChildren(){this.children=[]}setAttribute(){}getContext(){return new Proxy({},{get:()=>()=>{}})}}
- globalThis.document={getElementById(id){if(!els.has(id))els.set(id,new Element());return els.get(id)},createElement(){return new Element()}};
+ class Element{constructor(){this.children=[];this.value='';this.style={};this.textContent='';this.disabled=false;}append(...a){this.children.push(...a)}replaceChildren(){this.children=[]}setAttribute(){}addEventListener(){}getContext(){return new Proxy({},{get:()=>()=>{}})}}
+ globalThis.innerWidth=1200;globalThis.document={getElementById(id){if(!els.has(id))els.set(id,new Element());return els.get(id)},createElement(){return new Element()}};
  globalThis.Worker=class{postMessage(data){messages.push(data)}terminate(){}};
  const el=id=>document.getElementById(id);
  el('massSeed').value='42';el('quickSize').value='17';
- await import('../public/mass.js');
+ await import('../public/mass.js');assert.equal(messages[0].type,'init');assert.equal(messages[0].entries.length,4);
  el('balanced').onclick();assert.match(el('total').textContent,/17 robots/);
  el('clear').onclick();assert.equal(el('setup').disabled,true);
  el('presetChoice').value='0';el('presetQty').value='5';el('addPreset').onclick();
  el('presetChoice').value='2';el('presetQty').value='3';el('addPreset').onclick();
  assert.match(el('total').textContent,/8 robots/);assert.equal(el('setup').disabled,false);
  el('setup').onclick();const init=messages.at(-1);assert.equal(init.type,'init');assert.equal(init.entries.length,8);assert.equal(init.entries.filter(x=>x.code===PRESETS[0].code).length,5);
- delete globalThis.document;delete globalThis.Worker;
+ delete globalThis.document;delete globalThis.Worker;delete globalThis.innerWidth;
 });
