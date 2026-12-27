@@ -11,3 +11,11 @@ Play the hosted game at https://crobots-neon-league.vercel.app/.
 Requires Node.js 24. Clone the source, run `npm ci`, `npm test`, and `npm run build`. The generated `public/` site can be served locally for guest play. Private workspace sign-in requires an independently configured Vercel deployment and private Blob store; do not reuse production credentials.
 
 To propose changes, fork this repository, make a feature branch, test your changes, and open a pull request against `main`. Only the repository owner or explicitly authorized maintainers merge changes. Public access to the source is not permission to access player workspaces. Never commit keys, private programs, secrets, or production data.
+
+## Custom lineups
+
+Open **Custom lineup · 2–1,000** from the home page. Enter any integer total to mix presets evenly, or set each program’s copy count independently. Add more copies of a preset at any time, including after clearing the lineup. Every copy is a separate virtual competitor with independent game state and a unique numbered display name within its program name. The classic 3D view remains the four-slot workshop; the custom arena uses a lightweight overhead view.
+
+## Large-arena benchmark
+
+Run `node benchmarks/scaling.mjs` using Node 24 to reproduce mixed-preset full matches and a 25-tick, all-alive scan-only stress workload. CPU-only timings exclude browser drawing and messaging. On the development cloud machine, 1,000 mixed competitors finished a seeded match in roughly 0.4 seconds of simulation, with early ticks averaging 38 ms (peak 135 ms). Sustained 1,000-competitor scan-only testing averaged about 124 ms/tick (95th percentile 160 ms). The normal playback interval is 72 ms, so the latter cannot sustain nominal 1× on this machine. This is not a performance guarantee on every device or arbitrary valid program. A Worker keeps the interface separate from simulation; the arena uses compact Canvas rendering rather than 1,000 detailed 3D models.

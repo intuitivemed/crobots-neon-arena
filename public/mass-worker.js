@@ -1,0 +1,7 @@
+import {newMatch,step,result,LIMIT} from './engine.js';
+let m=null,playing=false,rate=1,last=0,workMs=0,count=0,next=null;
+function snapshot(){if(!m)return;const living=m.bots.reduce((n,b)=>n+(b.alive?1:0),0);postMessage({type:'state',tick:m.tick,round:m.round,living,total:m.bots.length,over:m.over,winner:m.winner,workMs,count,stats:m.bots.map(b=>({name:b.name,health:b.health,score:b.damageDealt,scans:b.scans,cycles:b.vm.cycles})),positions:m.bots.map(b=>[b.x,b.y,b.health,b.id,b.angle]),tokens:m.projectiles.map(p=>[p.x,p.y])});}
+function tick(){let start=performance.now();step(m);workMs+=performance.now()-start;count++;}
+function loop(){next=null;if(!playing||!m||m.over)return;const start=performance.now();let n=rate===0?Infinity:rate;while(n-->0&&!m.over&&performance.now()-start<40)tick();if(performance.now()-last>=100||m.over){last=performance.now();snapshot();}if(m.over){playing=false;return;}next=setTimeout(loop,rate===0?0:Math.max(0,72-(performance.now()-start)));}
+function stop(){playing=false;clearTimeout(next);next=null;}
+onmessage=({data:d})=>{try{switch(d.type){case 'init':stop();m=newMatch(d.entries,d.seed);workMs=count=0;snapshot();break;case 'start':if(!m||m.over||playing)return;playing=true;rate=d.rate;loop();break;case 'rate':rate=d.rate;break;case 'pause':stop();snapshot();break;case 'step':stop();if(m&&!m.over)tick();snapshot();break;case 'result':if(m)postMessage({type:'result',result:result(m),elapsedSimulationMs:workMs});break;}}catch(err){stop();postMessage({type:'error',message:String(err.message||err)});}};
