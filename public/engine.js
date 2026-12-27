@@ -1,7 +1,7 @@
 // Original, educational game implementation. All quantities are fictional arena units.
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
-export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f'];
+export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c'];
 export const PRESETS=[
 { name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
 int main() {
@@ -138,7 +138,88 @@ int main() {
     r = scan(d, 20);
     if (r > 0) cannon(d, r);
   }
-}`}
+}`},
+{ name:"Metronome", code:`// METRONOME: a tracker that fires on a fixed 15-tick beat.
+// Every branch is padded to the same length (the "0;" and "!0;" fillers), so one pass of the
+// loop takes exactly 900 instruction slots = 15 world ticks. That gives it a clock, which the
+// language does not provide: it knows how long passed between two sightings, so it can work out
+// a target's speed. Do not remove the fillers or reorder statements, or the timing drifts.
+int main(){
+int b=0;int r=0;int q=0;int e=0;int n=0;int side=0;int x=0;int y=0;int h=0;int ra=0;int ba=0;
+int xa=0;int ya=0;int u=0;int w=0;int c=0;int s=0;int vr=0;int vt=0;int t=0;int hr=0;int cn=0;
+int q0=0;int q1=0;int q2=0;int q3=0;int q4=0;int q5=0;int q6=0;int q7=0;int fx=0;int fy=0;
+int a=0;int rb=0;int bb=0;int xb=0;int yb=0;
+side=1;r=60;x=loc_x();y=loc_y();drive(45+90*(x>50)+(y>50)*(270-180*(x>50))+0,100);0;0;0;0;0;0;0;
+while(1){
+
+// 1. Sweep eight sectors. Remember the range in each, and lock on to the nearest robot.
+r=999;
+q=scan(0,23);q0=q;
+if(q>0&&q<r){r=q;b=0;}else{0;!0;}
+q=scan(45,23);q1=q;
+if(q>0&&q<r){r=q;b=45;}else{0;!0;}
+q=scan(90,23);q2=q;
+if(q>0&&q<r){r=q;b=90;}else{0;!0;}
+q=scan(135,23);q3=q;
+if(q>0&&q<r){r=q;b=135;}else{0;!0;}
+q=scan(180,23);q4=q;
+if(q>0&&q<r){r=q;b=180;}else{0;!0;}
+q=scan(225,23);q5=q;
+if(q>0&&q<r){r=q;b=225;}else{0;!0;}
+q=scan(270,23);q6=q;
+if(q>0&&q<r){r=q;b=270;}else{0;!0;}
+q=scan(315,23);q7=q;
+if(q>0&&q<r){r=q;b=315;}else{0;!0;}
+
+// 2. Halve the sector around it until the bearing is known to about half a degree.
+0;0;0;0;0;0;0;0;0;0;0;0;
+r=scan(b,26);
+if(scan(b-13,13)==r){b=b-13;}else{b=b-(-13);}
+if(scan(b-7,7)==r){b=b-7;}else{b=b-(-7);}
+0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;
+r=scan(b,9);
+if(scan(b-4,4)==r){b=b-4;}else{b=b-(-4);}
+if(scan(b-2,2)==r){b=b-2;}else{b=b-(-2);}
+if(scan(b-1,1)==r){b=b-1;}else{b=b-(-1);}
+e=scan(b-1,1)==r;
+x=loc_x();y=loc_y();
+
+// 3. Keep this first fix, then steer: pushed away by every robot in proportion to how close
+// it is and by the walls, with a slight sideways slip so it does not get pinned.
+ra=r;ba=2*b+1-2*e;xa=x;ya=y;
+b=(b+360)%360;c=(b+90)%360;u=b>180;w=b-180*u;w=w*(180-w);
+s=4000*w/(40500-w)*(1-2*u);
+u=c>180;w=c-180*u;w=w*(180-w);
+c=4000*w/(40500-w)*(1-2*u);hr=b;
+a=150000/(r*r+400);
+q0=(q0>0)*60000/(q0*q0+400);q1=(q1>0)*60000/(q1*q1+400);q2=(q2>0)*60000/(q2*q2+400);q3=(q3>0)*60000/(q3*q3+400);q4=(q4>0)*60000/(q4*q4+400);q5=(q5>0)*60000/(q5*q5+400);q6=(q6>0)*60000/(q6*q6+400);q7=(q7>0)*60000/(q7*q7+400);
+fx=q4-q0+(q3+q5-q1-q7)*7/10-a*c/1000-side*a*s/1000*4/10+5*((x<30)*(30-x)-(x>70)*(x-70));
+fy=q6-q2+(q5+q7-q1-q3)*7/10-a*s/1000+side*a*c/1000*4/10+5*((y<30)*(30-y)-(y>70)*(y-70));
+h=90*fy/(abs(fx)+abs(fy)+1);h=(h+(fx<0)*(180-2*h)+360)%360;
+drive(h,100);
+
+// 4. Second fix on the same robot, exactly seven ticks later.
+r=scan(b,22);
+if(scan(b-11,11)==r){b=b-11;}else{b=b-(-11);}
+if(scan(b-6,6)==r){b=b-6;}else{b=b-(-6);}
+0;!0;
+r=scan(b,9);
+if(scan(b-4,4)==r){b=b-4;}else{b=b-(-4);}
+if(scan(b-2,2)==r){b=b-2;}else{b=b-(-2);}
+if(scan(b-1,1)==r){b=b-1;}else{b=b-(-1);}
+e=scan(b-1,1)==r;
+x=loc_x();y=loc_y();
+
+// 5. Work out how that robot is moving, lead it, and fire as the 15-tick cooldown ends.
+u=(2*b+1-2*e-ba+1080)%720-360;w=(2*(b-hr)+1080)%720-360;
+q=c;c=c-s*w/115;s=s+q*w/115;
+vr=((r*1000-ra*(1000-u*u/26))+(x-xa)*c+(y-ya)*s)/70;
+vt=(ra*u*873/100+(y-ya)*c-(x-xa)*s)/70;
+if(vr*vr+vt*vt>10000){vr=0;vt=0;}else{0;!0;}
+t=r*100/(400-vr)+2;hr=r*100+vr*t;u=vt*t*573/hr;
+cannon((b*10+5-10*e+u+5)/10,(hr+50)/100);
+0;0;0;0;0;0;0;0;0;0;!0;
+}}`}
 ];
 // Preserve customized saved programs; migrate only the unmodified original preset.
 const LEGACY_VECTOR_CODE = `// A simple arena robot.

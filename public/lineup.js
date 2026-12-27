@@ -6,7 +6,7 @@ export function normalizeCount(value,min=0,max=MAX_MATCH_ROBOTS){
  const n=Number(value);
  return Number.isFinite(n)?Math.max(min,Math.min(max,Math.floor(n))):min;
 }
-export function presetLineup(total=4){
+export function presetLineup(total=PRESETS.length){
  const n=normalizeCount(total,2);
  return PRESETS.map((r,i)=>({...r,kind:'Preset',key:'preset-'+i,qty:Math.floor(n/PRESETS.length)+(i<n%PRESETS.length?1:0)}));
 }
