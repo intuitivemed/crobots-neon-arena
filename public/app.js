@@ -128,7 +128,7 @@ function updateUI(force=false){
  let entries=match.history.slice(-5).reverse();$('feed').replaceChildren();
  if(!entries.length)$('feed').textContent='Awaiting arena events.';
  for(let e of entries){const line=document.createElement('div');line.className='event';const strong=document.createElement('b');strong.textContent=e.name;strong.style.color=COLORS[e.id];line.append(document.createTextNode(String(e.tick).padStart(3,'0')+' '),strong,document.createTextNode(e.type==='fire'?(e.forecast?' · Predicted pulse':' · Pulse launched'):e.type==='hit'?' · −'+e.amount+' integrity':e.type==='destroy'?' · Disabled':' · Impact'));$('feed').append(line)}
- if(match.over){running=false;$('banner').hidden=false;$('banner').querySelector('span').textContent='MATCH COMPLETE';$('banner').querySelector('strong').textContent=match.winner===null?'Draw':match.bots[match.winner].name+' wins';$('banner').querySelector('p').textContent='Match finished at tick '+match.tick+'. Replay the same seed or edit the robots for a new challenge.';$('bigStart').textContent='↻ Replay match';}
+ if(match.over){running=false;$('banner').hidden=false;$('banner').querySelector('span').textContent='MATCH COMPLETE';$('banner').querySelector('strong').textContent=match.winner===null?'Draw':match.bots[match.winner].name+' wins';$('banner').querySelector('p').textContent='Match finished at tick '+match.tick+(match.reason==='stalemate'?' (fuel stalemate)':match.reason==='time-limit'?' (time limit)':'')+'. Replay the same seed or edit the robots for a new challenge.';$('bigStart').textContent='↻ Replay match';}
  audioLoop();
 }
 function select(i){if(dirty){drafts[selected]={code:$('code').value,name:$('botName').value}}selected=i;let e=drafts[i]||roster[i];$('code').value=e.code;$('botName').value=e.name;$('editorTitle').textContent=roster[i].name;updateProfile();dirty=!!drafts[i];$('compileStatus').textContent=dirty?'Uncompiled edits.':'Edit, compile, then start a new match.';$('compileStatus').style.color='';[...$('tabs').children].forEach((el,j)=>el.classList.toggle('selected',i===j));[...$('cards').children].forEach((el,j)=>el.classList.toggle('active',i===j));}
@@ -162,13 +162,13 @@ $('tournamentBtn').onclick=async()=>{
   for(let k=0;k<schedule.length;k++){
    if(k%4===0){$('tournamentResults').textContent='Simulating '+(k+1)+' / '+schedule.length+' matches…';await new Promise(r=>setTimeout(r,0));}
    const {sd,ids}=schedule[k],m=newMatch(ids.map(i=>entries[i]),sd);while(!m.over)step(m);const rr=result(m);const winner=m.winner===null?null:ids[m.winner];
-   games.push({seed:sd,slots:ids,winningSlot:winner,tick:rr.tick,reason:rr.tick>=LIMIT?'time-limit':'last-robot',bots:rr.bots});
+   games.push({seed:sd,slots:ids,winningSlot:winner,tick:rr.tick,reason:rr.reason,bots:rr.bots});
    rr.bots.forEach((bot,j)=>{const t=totals[ids[j]];t.played++;t.w+=+(winner===ids[j]);t.d+=+(winner===null);t.l+=+(winner!==null&&winner!==ids[j]);t.health+=bot.health;t.damage+=bot.damage;});
   }
   const ranked=[...totals].sort((a,b)=>b.w-a.w||b.damage-a.damage||a.i-b.i);const panel=$('tournamentResults');panel.replaceChildren();
   rankRow(panel,mode==='duel'?['ROBOT','W','L','D']:['ROBOT','WINS','AVG HP','SCORE'],null,true);
   for(const r of ranked)rankRow(panel,mode==='duel'?[r.name,r.w,r.l,r.d]:[r.name,r.w+'/'+r.played,Math.round(r.health/r.played)+'%',r.damage],COLORS[r.i]);
-  const note=document.createElement('p');note.className='workspace-note';note.textContent=games.length+' matches · '+(mode==='duel'?'Each pair plays both starting orders per seed. ':'All-roster arena. ')+games.filter(g=>g.reason==='time-limit').length+' time-limit finishes.';panel.append(note);
+  const note=document.createElement('p');note.className='workspace-note';note.textContent=games.length+' matches · '+(mode==='duel'?'Each pair plays both starting orders per seed. ':'All-roster arena. ')+games.filter(g=>g.reason==='time-limit').length+' time-limit finishes; '+games.filter(g=>g.reason==='stalemate').length+' stalemates.';panel.append(note);
   if(mode==='duel'){const pairs=document.createElement('div');pairs.className='pair-results';for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){const matched=games.filter(g=>g.slots.includes(i)&&g.slots.includes(j));const p=document.createElement('p');p.textContent=entries[i].name+' '+matched.filter(g=>g.winningSlot===i).length+'–'+matched.filter(g=>g.winningSlot===j).length+' '+entries[j].name+' ('+matched.filter(g=>g.winningSlot===null).length+' draws)';pairs.append(p);}panel.append(pairs);}
   lastTournament={format:'neon-tournament-v1',specVersion:SPEC_VERSION,mode,seedBase:base,instructionsPerTick:SLOTS,gameTicksLimit:LIMIT,programs:entries,totals:ranked,games};$('downloadResults').disabled=false;
  }catch(err){$('tournamentResults').textContent='Tournament unavailable: '+err.message;}finally{tournament=false;$('tournamentBtn').disabled=false;updateUI();}

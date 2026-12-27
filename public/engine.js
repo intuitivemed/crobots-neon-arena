@@ -2,7 +2,7 @@
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
 // Abstract game resource: all bots have the same fictional energy budget.
-export const FUEL_CAPACITY=100, FUEL_RECHARGE=0, SPEC_VERSION="neon-1.2";
+export const FUEL_CAPACITY=100, FUEL_RECHARGE=0, EMPTY_CRAWL=5, STALEMATE_TICKS=100, SPEC_VERSION="neon-1.3";
 export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c','#ef74c9'];
 export const PRESETS=[
 { name:"SHARK", code:"// SHARK \u2014 fictional Neon League game piece, finite drive fuel.\nint main() {\n int d=0; int r=0; int a=0; int power=10;\n while(1) {\n  r=scan(d,18);\n  if(r>0){\n   // Refine the virtual game echo within its board sector.\n   a=d-12; r=scan(a,6);\n   if(r==0){a=d;r=scan(a,6);}\n   if(r==0){a=d+12;r=scan(a,6);}\n   if(r>0){\n    d=(a+360)%360;\n    // A distant game echo requests faster drive; nearby echoes conserve fuel.\n    power=10+r*12/10;\n    if(power>100)power=100;\n    drive(d,power);\n    cannon(d,r);\n   }else{drive(d,10);d=(d+36)%360;}\n  }else{\n   drive(d,10);\n   d=(d+36)%360;\n  }\n }\n}"},
@@ -602,7 +602,7 @@ export function newMatch(entries,seed=42){
    id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,effectiveThrottle:0,fuel:FUEL_CAPACITY,health:100,alive:true,code:compiled.get(e.code),
    vm:{pc:0,stack:[],vars:{},cycles:0,halted:false,line:1},reloading:0,scanAngle:0,scanWidth:0,scanFlash:0,turret:0,fireFlash:0,hitFlash:0,scans:0,shots:0,forecasts:0,echoes:[],damageDealt:0,eliminated:0,active:0,last:'Ready'
  }});
- return {seed,random,bots,tick:0,round:0,projectiles:[],events:[],history:[],over:false,winner:null};
+ return {seed,random,bots,tick:0,round:0,projectiles:[],events:[],history:[],over:false,winner:null,reason:null,emptyQuietTicks:0};
 }
 function signal(m,type,b,extra={}){
  const e={type,id:b.id,name:b.name,tick:m.tick,...extra};m.events.push(e);
@@ -684,8 +684,9 @@ export function step(m){
  let turn=((b.desired-b.angle+540)%360)-180;b.angle=norm(b.angle+clamp(turn,-18,18));
  // A game resource, not a physical energy or propulsion model.
  const available=b.fuel+FUEL_RECHARGE;
- b.effectiveThrottle=Math.min(b.throttle,100*available);
- b.fuel=clamp(available-b.effectiveThrottle/100,0,FUEL_CAPACITY);
+ const paidThrottle=Math.min(b.throttle,100*available);
+ b.effectiveThrottle=available>0?paidThrottle:Math.min(b.throttle,EMPTY_CRAWL);
+ b.fuel=clamp(available-paidThrottle/100,0,FUEL_CAPACITY);
  if(b.fuel<1e-9)b.fuel=0;
  b.velocity+=(b.effectiveThrottle/100*0.72-b.velocity)*0.18;
  let x=b.x+Math.cos(rad(b.angle))*b.velocity,y=b.y+Math.sin(rad(b.angle))*b.velocity;
@@ -701,6 +702,13 @@ export function step(m){
  }
  m.projectiles=m.projectiles.filter(p=>p.age<p.life);
  const alive=m.bots.filter(b=>b.alive);
- if(alive.length<=1||m.tick>=LIMIT){m.over=true;const rank=[...m.bots].sort((a,b)=>b.health-a.health||b.damageDealt-a.damageDealt||a.id-b.id);m.winner=alive.length===1?alive[0].id:(rank[0].health===rank[1]?.health&&rank[0].damageDealt===rank[1]?.damageDealt?null:rank[0].id)}
+ // End a depleted-board stalemate only after a full quiet interval; any loss of integrity resets it.
+ const depleted=alive.length>1&&alive.every(b=>b.fuel===0);
+ m.emptyQuietTicks=depleted&&!m.events.some(e=>e.type==='hit')?m.emptyQuietTicks+1:0;
+ if(alive.length<=1||m.tick>=LIMIT||m.emptyQuietTicks>=STALEMATE_TICKS){
+  m.over=true;m.reason=alive.length<=1?'last-robot':m.tick>=LIMIT?'time-limit':'stalemate';
+  const rank=[...alive].sort((a,b)=>b.health-a.health);
+  m.winner=rank.length===1?rank[0].id:rank.length>1&&rank[0].health>rank[1].health?rank[0].id:null;
+ }
 }
-export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,bots:m.bots.map(b=>({name:b.name,health:b.health,fuel:Math.round(b.fuel*100)/100,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}
+export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,reason:m.reason,bots:m.bots.map(b=>({name:b.name,health:b.health,fuel:Math.round(b.fuel*100)/100,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}

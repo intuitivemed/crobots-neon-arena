@@ -1,5 +1,5 @@
 {
-  "specVersion": "neon-1.2",
+  "specVersion": "neon-1.3",
   "scope": "fictional browser game only",
   "sourceOfTruth": "engine.js",
   "program": {
@@ -95,12 +95,12 @@
       "capacity": 100,
       "initial": 100,
       "rechargeEachWorldTick": 0,
-      "movementCost": "effectiveThrottle/100 per world tick (linear)",
-      "effectiveThrottle": "min(requestedThrottle,100*remainingFuel)",
+      "movementCost": "paid throttle / 100 per world tick (linear); free emergency crawl only when reserve is empty",
+      "effectiveThrottle": "if fuel > 0: min(requestedThrottle,100*remainingFuel); otherwise min(requestedThrottle,5)",
       "otherActionsConsumeFuel": false,
-      "zeroFuelSustainableThrottlePercent": 0,
+      "zeroFuelSustainableThrottlePercent": 5,
       "updates": "after the VM instruction budget once per world tick",
-      "emptyBehavior": "Effective drive shuts off; existing game friction gradually stops motion."
+      "emptyBehavior": "Requested drive is capped at 5%; zero request still stops gradually; fuel never regenerates."
     }
   },
   "energyPulse": {
@@ -179,15 +179,19 @@
     },
     "fuel": {
       "args": [],
-      "returns": "remaining virtual game fuel, integer rounded down, 0–100"
+      "returns": "remaining virtual game fuel, integer rounded down, 0\u2013100"
     }
   },
   "endRules": {
     "lastActiveRobotWins": true,
+    "earlyStalemate": "All surviving robots have zero fuel and no integrity loss for 100 consecutive world ticks. Any integrity loss or surviving robot with fuel resets the timer.",
     "atTimeLimit": [
-      "remaining integrity",
-      "game score",
-      "draw if equal"
+      "highest remaining integrity alone",
+      "draw if tied"
+    ],
+    "atEarlyStalemate": [
+      "highest remaining integrity alone",
+      "draw if tied"
     ]
   },
   "testing": {
@@ -203,10 +207,10 @@
     "resultsFormat": "neon-tournament-v1"
   },
   "largeArena": {
-    "specVersion": "neon-1.2",
+    "specVersion": "neon-1.3",
     "minimumCompetitors": 2,
     "maximumCompetitors": 1000,
-    "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5–95 range; same 100 × 100 board",
+    "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5\u201395 range; same 100 \u00d7 100 board",
     "sameVirtualInstructionsPerTick": 60,
     "rendering": "Overhead canvas, worker-based simulation; timing never changes VM budget",
     "resultsFormat": "neon-mass-results-v1",
