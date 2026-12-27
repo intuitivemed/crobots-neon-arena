@@ -7,7 +7,7 @@ const PROFILES=[
  {title:'The Hunter',description:'Searches for virtual board echoes, refines the observed sector, and approaches distant pieces faster while saving finite game fuel near them.',speed:'10% searching · distance-based pursuit'},
  {title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
  {title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Saves finite game fuel by requesting less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
- {title:'The Perimeter Runner',description:'Circles the fictional arena at full speed and scans the interior. Uses a single-pass routine instead of a second confirmation scan, with a focus on staying mobile.',speed:'100% throttle'},
+ {title:'The Perimeter Runner',description:'Circles the fictional arena at a steady low-power cruise to conserve the finite game fuel. Keeps its single-pass board scan routine.',speed:'25% cruising throttle'},
  {title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'},
  {title:'The Pinwheel',description:'A virtual board-game challenger with a distinctive looping movement pattern.',speed:'Dynamic throttle'}
 ];

@@ -32,50 +32,7 @@ int main() {
   }
 }`},
 { name:"PHANTOM", code:"// PHANTOM \u2014 fictional Neon League board-game program with finite drive fuel.\n// Remember the last visible game sector; keep the board movement loop short.\nint main() {\n int d=0; int r=0; int best=0; int b=0; int a=0; int q=0;\n int locked=0; int cycles=0; int x=0; int y=0; int m=90; int power=0;\n while(1){\n  power=0;\n  cycles=cycles+1;\n  if(locked==0 || cycles>=4){\n   best=0; d=0; cycles=0;\n   while(d<360){\n    r=scan(d,30);\n    if(r>0 && (best==0 || r<best)){best=r;b=d;}\n    d=d+60;\n   }\n   locked=best>0;\n  }\n  if(locked){\n   r=scan(b,12);\n   if(r==0){\n    a=b-24;\n    r=scan(a,12);\n    if(r==0){a=b+24;r=scan(a,12);}\n    if(r>0)b=(a+360)%360;\n   }\n   if(r>0){\n    // Only the fictional game action; no external systems or physical data.\n    q=scan(b,6);\n    if(q==0){\n     a=b-9;q=scan(a,6);\n     if(q==0){a=b+9;q=scan(a,6);}\n     if(q>0)b=(a+360)%360;\n    }\n    if(q>0)cannon(b,q);\n    m=(b+180+-15)%360;\n    // Virtual game fuel: full drive at 30 board units or closer, slower farther away.\n    power=3000/r;\n    if(power>100)power=100;\n   }else{locked=0;}\n  }\n  x=loc_x(); y=loc_y();\n  if(x<16){if(m>90 && m<270)m=(m<180)*90+(m>=180)*270;}\n  if(x>100-16){if(m<90 || m>270)m=(m<90)*90+(m>270)*270;}\n  if(y<16){if(m>180)m=(m<270)*180;}\n  if(y>100-16){if(m>0 && m<180)m=(m>=90)*180;}\n  if(x<16 && (m==90 || m==270))m=(m==90)*45+(m==270)*315;\n  if(x>100-16 && (m==90 || m==270))m=(m==90)*135+(m==270)*225;\n  drive(m,power);\n }\n}"},
-{ name:"PERIZOOM", code:`// PERIZOOM: clockwise patrol, one-pass game scan.
-int main() {
-  int leg = 0;
-  int d = 0;
-  int r = 0;
-  int x = 0;
-  int y = 0;
-  int wall = 0;
-  int inward = 0;
-  int sweep = 0;
-  if (loc_y() > 50) leg = 2;
-  while (1) {
-    if (leg == 0) {
-      if (loc_y() <= 9) leg = 1;
-    } else if (leg == 1) {
-      if (loc_x() >= 91) leg = 2;
-    } else if (leg == 2) {
-      if (loc_y() >= 91) leg = 3;
-    } else {
-      if (loc_x() <= 9) leg = 0;
-    }
-    drive((leg + 3) * 90, 100);
-
-    // Measure distance to the four fictional board edges.
-    x = loc_x();
-    y = loc_y();
-    wall = x;
-    inward = 0;
-    if (100 - x < wall) {
-      wall = 100 - x;
-      inward = 180;
-    }
-    if (y < wall) {
-      wall = y;
-      inward = 90;
-    }
-    if (100 - y < wall) inward = 270;
-    // One scan per loop, no second confirmation stage.
-    d = inward + sweep * 40 - 40;
-    sweep = (sweep + 1) % 3;
-    r = scan(d, 20);
-    if (r > 0) cannon(d, r);
-  }
-}`},
+{ name:"PERIZOOM", code:"// PERIZOOM: clockwise patrol, 25% cruising drive for finite game fuel.\nint main() {\n  int leg = 0;\n  int d = 0;\n  int r = 0;\n  int x = 0;\n  int y = 0;\n  int wall = 0;\n  int inward = 0;\n  int sweep = 0;\n  if (loc_y() > 50) leg = 2;\n  while (1) {\n    if (leg == 0) {\n      if (loc_y() <= 9) leg = 1;\n    } else if (leg == 1) {\n      if (loc_x() >= 91) leg = 2;\n    } else if (leg == 2) {\n      if (loc_y() >= 91) leg = 3;\n    } else {\n      if (loc_x() <= 9) leg = 0;\n    }\n    drive((leg + 3) * 90, 25);\n\n    // Measure distance to the four fictional board edges.\n    x = loc_x();\n    y = loc_y();\n    wall = x;\n    inward = 0;\n    if (100 - x < wall) {\n      wall = 100 - x;\n      inward = 180;\n    }\n    if (y < wall) {\n      wall = y;\n      inward = 90;\n    }\n    if (100 - y < wall) inward = 270;\n    // One scan per loop, no second confirmation stage.\n    d = inward + sweep * 40 - 40;\n    sweep = (sweep + 1) % 3;\n    r = scan(d, 20);\n    if (r > 0) cannon(d, r);\n  }\n}"},
 { name:"Metronome", code:`// METRONOME: a tracker that fires on a fixed 15-tick beat.
 // Every branch is padded to the same length (the "0;" and "!0;" fillers), so one pass of the
 // loop takes exactly 900 instruction slots = 15 world ticks. That gives it a clock, which the
@@ -197,6 +154,7 @@ const LEGACY_PHANTOM_CODE = `int main() {
     drive(d + 90, 18);
   }
 }`;
+const LEGACY_PERIZOOM_CODE = "// PERIZOOM: clockwise patrol, one-pass game scan.\nint main() {\n  int leg = 0;\n  int d = 0;\n  int r = 0;\n  int x = 0;\n  int y = 0;\n  int wall = 0;\n  int inward = 0;\n  int sweep = 0;\n  if (loc_y() > 50) leg = 2;\n  while (1) {\n    if (leg == 0) {\n      if (loc_y() <= 9) leg = 1;\n    } else if (leg == 1) {\n      if (loc_x() >= 91) leg = 2;\n    } else if (leg == 2) {\n      if (loc_y() >= 91) leg = 3;\n    } else {\n      if (loc_x() <= 9) leg = 0;\n    }\n    drive((leg + 3) * 90, 100);\n\n    // Measure distance to the four fictional board edges.\n    x = loc_x();\n    y = loc_y();\n    wall = x;\n    inward = 0;\n    if (100 - x < wall) {\n      wall = 100 - x;\n      inward = 180;\n    }\n    if (y < wall) {\n      wall = y;\n      inward = 90;\n    }\n    if (100 - y < wall) inward = 270;\n    // One scan per loop, no second confirmation stage.\n    d = inward + sweep * 40 - 40;\n    sweep = (sweep + 1) % 3;\n    r = scan(d, 20);\n    if (r > 0) cannon(d, r);\n  }\n}";
 const LEGACY_ATLAS_CODE = `int main() {
   int d = 270;
   int r = 0;
@@ -574,8 +532,9 @@ export function upgradeRoster(entries){
    return {...e,name:PRESETS[1].name};
   }
   if(i===2 && e.name==='PHANTOM' && (e.code===LEGACY_PHANTOM_V2_CODE || e.code===LEGACY_PHANTOM_V1_CODE || e.code===LEGACY_PHANTOM_CODE || e.code===LEGACY_PHANTOM_RETREAT_CODE || e.code===LEGACY_PHANTOM_LOW_SPEED_CODE || e.code===LEGACY_PHANTOM_FULL_SPEED_CODE))return {...PRESETS[2]};
+  if(i===3 && e.name==='PERIZOOM' && e.code===LEGACY_PERIZOOM_CODE)return {...PRESETS[3]};
   if(i===3 && e.name==='ATLAS'){
-   if(e.code===LEGACY_ATLAS_CODE || e.code===LEGACY_ATLAS_PATROL_CODE || e.code===LEGACY_ATLAS_LOW_SPEED_CODE || e.code===LEGACY_ATLAS_FULL_SPEED_CODE || e.code===PRESETS[3].code.replace('// PERIZOOM:', '// ATLAS:'))return {...PRESETS[3]};
+   if(e.code===LEGACY_ATLAS_CODE || e.code===LEGACY_ATLAS_PATROL_CODE || e.code===LEGACY_ATLAS_LOW_SPEED_CODE || e.code===LEGACY_ATLAS_FULL_SPEED_CODE || e.code===LEGACY_PERIZOOM_CODE.replace('// PERIZOOM:', '// ATLAS:'))return {...PRESETS[3]};
    return {...e,name:PRESETS[3].name};
   }
   return {...e};
