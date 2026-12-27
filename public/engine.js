@@ -2,7 +2,7 @@
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
 // Abstract game resource: all bots have the same fictional energy budget.
-export const FUEL_CAPACITY=100, FUEL_RECHARGE=0.5, SPEC_VERSION="neon-1.2";
+export const FUEL_CAPACITY=100, FUEL_RECHARGE=0, SPEC_VERSION="neon-1.2";
 export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c','#ef74c9'];
 export const PRESETS=[
 { name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
@@ -738,6 +738,7 @@ export function step(m){
  const available=b.fuel+FUEL_RECHARGE;
  b.effectiveThrottle=Math.min(b.throttle,100*available);
  b.fuel=clamp(available-b.effectiveThrottle/100,0,FUEL_CAPACITY);
+ if(b.fuel<1e-9)b.fuel=0;
  b.velocity+=(b.effectiveThrottle/100*0.72-b.velocity)*0.18;
  let x=b.x+Math.cos(rad(b.angle))*b.velocity,y=b.y+Math.sin(rad(b.angle))*b.velocity;
  if(x<3||x>97||y<3||y>97){b.velocity*=0.3;b.desired=norm(b.angle+130);b.last='Boundary'}

@@ -94,12 +94,13 @@
     "fuel": {
       "capacity": 100,
       "initial": 100,
-      "rechargeEachWorldTick": 0.5,
+      "rechargeEachWorldTick": 0,
       "movementCost": "effectiveThrottle/100 per world tick (linear)",
-      "effectiveThrottle": "min(requestedThrottle,100*(remainingFuel+0.5))",
+      "effectiveThrottle": "min(requestedThrottle,100*remainingFuel)",
       "otherActionsConsumeFuel": false,
-      "zeroFuelSustainableThrottlePercent": 50,
-      "updates": "after the VM instruction budget once per world tick"
+      "zeroFuelSustainableThrottlePercent": 0,
+      "updates": "after the VM instruction budget once per world tick",
+      "emptyBehavior": "Effective drive shuts off; existing game friction gradually stops motion."
     }
   },
   "energyPulse": {
