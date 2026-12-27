@@ -1,19 +1,12 @@
 import * as THREE from './vendor/three.module.min.js';
 import {addHoverShell,updatePlume,drawHoverIcon} from './rocket-visuals.js';
 import {layout3DLabels} from './arena-labels.js';
-import {PRESETS,COLORS,compile,newMatch,step,result,SLOTS,RELOAD,LIMIT,SPEC_VERSION,upgradeRoster} from './engine.js';
+import {compile,newMatch,step,result,SLOTS,RELOAD,LIMIT,SPEC_VERSION} from './simulation.js';
+import {PRESETS,COLORS,BOT_CATALOG,botColor,upgradeRoster} from './bot-catalog.js';
 const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180;
-const PROFILES=[
- {title:'The Hunter',description:'Searches for virtual board echoes, checks a narrower sector and uses the existing game prediction option; approaches distant pieces faster and conserves fuel nearby.',speed:'10% searching · distance-based pursuit'},
- {title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
- {title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Saves finite game fuel by requesting less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
- {title:'The Perimeter Runner',description:'Circles the fictional arena at a steady 50% cruise with a tighter five-unit turn margin. Observes only the inward game-board quadrant in corners and half-board along sides.',speed:'50% cruising throttle'},
- {title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'},
- {title:'The Pinwheel',description:'A virtual board-game challenger with a distinctive looping movement pattern.',speed:'Dynamic throttle'},
- {title:'The Cornerman',description:'Moves into the nearest game-board corner, then follows a small looping route while observing a 90° inward sector.',speed:'50% approach · 100% corner loop'}
-];
+
 function updateProfile(){
- const p=PROFILES[selected],stock=$('code').value===PRESETS[selected].code;
+ const p=BOT_CATALOG[selected].profile,stock=$('code').value===PRESETS[selected].code;
  $('robotProfile').style.setProperty('--profile-color',COLORS[selected]);
  $('profileLabel').textContent=stock?'DEFAULT STRATEGY':'STOCK PROFILE · EDITED PROGRAM';
  $('profileTitle').textContent=p.title;
@@ -72,18 +65,18 @@ function render3D(now){
  const distance=mode==='follow'?75:140;camera.position.set(x+Math.cos(az)*Math.cos(e)*distance,Math.sin(e)*distance,z+Math.sin(az)*Math.cos(e)*distance);camera.zoom=1/zoom*(mode==='follow'?2.5:1);camera.lookAt(x,0,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  for(let i=0;i<match.bots.length;i++){const b=match.bots[i],v=botViews[i];
  v.group.visible=b.alive||b.eliminated>0;v.group.position.set(b.x-50,b.alive?.36:0,b.y-50);v.group.rotation.y=-rad(b.angle);v.group.rotation.z=b.alive?0:.16;v.group.scale.setScalar(b.alive?1.45:1.25);
- v.paint.color.set(b.alive?(b.hitFlash>0?'#fbfcff':b.color):'#313238');v.paint.emissive.set(b.hitFlash>0?'#f0a066':'#000000');v.paint.emissiveIntensity=b.hitFlash>0?.35:0;
+ v.paint.color.set(b.alive?(b.hitFlash>0?'#fbfcff':botColor(b.id)):'#313238');v.paint.emissive.set(b.hitFlash>0?'#f0a066':'#000000');v.paint.emissiveIntensity=b.hitFlash>0?.35:0;
  v.turret.rotation.y=-rad(b.turret-b.angle);v.dish.rotation.y=-rad(b.scanAngle-b.angle);v.flash.visible=b.alive&&b.fireFlash>0;v.flash.scale.setScalar(.3+b.fireFlash*.22);
  updatePlume(v.jet,b.effectiveThrottle,b.alive,time);
  v.ring.visible=b.alive;v.ring.position.set(b.x-50,.025,b.y-50);v.ring.material.opacity=selected===i?.95:.36;
  v.radar.visible=b.alive&&b.scanFlash>0;v.radar.position.set(b.x-50,0,b.y-50);v.radar.rotation.y=-rad(b.scanAngle);
  if(v.radarWidth!==b.scanWidth){v.cone.geometry.dispose();v.cone.geometry=new THREE.CircleGeometry(47,36,-rad(b.scanWidth),rad(b.scanWidth*2));v.radarWidth=b.scanWidth}
  v.cone.material.opacity=.035+b.scanFlash*.014;
- v.label.hidden=!b.alive;v.label.style.setProperty('--color',b.color);v.label.querySelector('.bot-name').textContent=b.name;v.label.querySelector('.hp-value').textContent=' '+b.health+'%';v.label.querySelector('b').style.width=b.health+'%';
+ v.label.hidden=!b.alive;v.label.style.setProperty('--color',botColor(b.id));v.label.querySelector('.bot-name').textContent=b.name;v.label.querySelector('.hp-value').textContent=' '+b.health+'%';v.label.querySelector('b').style.width=b.health+'%';
  }
  layout3DLabels(THREE,camera,view,match.bots.map((b,i)=>({label:botViews[i].label,group:botViews[i].group,visible:b.alive})),showNames);
  while(orbs.length<match.projectiles.length){let light=mesh(new THREE.SphereGeometry(.63,12,8),new THREE.MeshBasicMaterial({color:0xefffff}));light.castShadow=false;let halo=mesh(new THREE.SphereGeometry(1.45,10,8),new THREE.MeshBasicMaterial({color:0xffb25f,transparent:true,opacity:.22,depthWrite:false}));halo.castShadow=false;orbs.push({light,halo})}
- orbs.forEach((o,i)=>{const p=match.projectiles[i];o.light.visible=o.halo.visible=!!p;if(p){o.light.position.set(p.x-50,1.25,p.y-50);o.halo.position.copy(o.light.position);o.halo.material.color.set(match.bots[p.owner].color)}});
+ orbs.forEach((o,i)=>{const p=match.projectiles[i];o.light.visible=o.halo.visible=!!p;if(p){o.light.position.set(p.x-50,1.25,p.y-50);o.halo.position.copy(o.light.position);o.halo.material.color.set(botColor(p.owner))}});
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=1/60;if(p.life<=0){scene.remove(p.obj);p.obj.geometry.dispose();p.obj.material.dispose();particles.splice(i,1);continue}p.obj.position.addScaledVector(p.vel,1/60);p.vel.y-=.24;p.obj.material.opacity=Math.min(1,p.life*2);if(p.ring)p.obj.scale.multiplyScalar(1.055)}
  renderer.render(scene,camera);
 }
@@ -93,7 +86,7 @@ function spawnEffect(e){if(!scene||particles.length>150)return;let count=e.type=
 }
 function smoke(){if(!scene||particles.length>120)return;for(const b of match.bots){if(b.health>=45||Math.random()>.42)continue;let o=mesh(new THREE.SphereGeometry(.5,7,5),new THREE.MeshBasicMaterial({color:b.alive?0x75818b:0x47515b,transparent:true,opacity:.35,depthWrite:false}),b.x-50,2,b.y-50);o.castShadow=false;particles.push({obj:o,vel:new THREE.Vector3(.1,.9,-.16),life:1.5})}}
 function fallback2d(){fallback=document.createElement('canvas');view.replaceChildren(fallback);labels.replaceChildren();$('overhead').disabled=$('topView').disabled=$('focus').disabled=true;$('viewport').classList.add('fallback');}
-function render2d(){let w=view.clientWidth,h=view.clientHeight;fallback.width=w;fallback.height=h;let c=fallback.getContext('2d'),size=Math.min(w,h)*.87,ox=(w-size)/2,oy=(h-size)/2,s=size/100;c.fillStyle='#07101a';c.fillRect(0,0,w,h);c.fillStyle='#213241';c.fillRect(ox,oy,size,size);c.strokeStyle='#416170';for(let i=0;i<=10;i++){c.beginPath();c.moveTo(ox+i*size/10,oy);c.lineTo(ox+i*size/10,oy+size);c.moveTo(ox,oy+i*size/10);c.lineTo(ox+size,oy+i*size/10);c.stroke()}for(const b of match.bots){let x=ox+b.x*s,y=oy+b.y*s;if(b.alive&&b.scanFlash){c.fillStyle=b.color+'24';c.beginPath();c.moveTo(x,y);c.arc(x,y,47*s,rad(b.scanAngle-b.scanWidth),rad(b.scanAngle+b.scanWidth));c.fill()}c.save();c.translate(x,y);c.rotate(rad(b.angle));drawHoverIcon(c,2.4*s,b.alive?b.color:'#555',b.effectiveThrottle,b.alive,b.hitFlash>0,true);c.restore();c.save();c.translate(x,y);c.rotate(rad(b.turret));c.fillStyle=b.color;c.fillRect(0,-.5*s,3*s,s);c.restore();c.fillStyle='#fff';c.font='bold 12px monospace';c.textAlign='center';if(showNames)c.fillText(b.name+' '+b.health+'%',x,y-5*s-4)}for(const p of match.projectiles){c.fillStyle='#fff8b3';c.beginPath();c.arc(ox+p.x*s,oy+p.y*s,4,0,7);c.fill()}}
+function render2d(){let w=view.clientWidth,h=view.clientHeight;fallback.width=w;fallback.height=h;let c=fallback.getContext('2d'),size=Math.min(w,h)*.87,ox=(w-size)/2,oy=(h-size)/2,s=size/100;c.fillStyle='#07101a';c.fillRect(0,0,w,h);c.fillStyle='#213241';c.fillRect(ox,oy,size,size);c.strokeStyle='#416170';for(let i=0;i<=10;i++){c.beginPath();c.moveTo(ox+i*size/10,oy);c.lineTo(ox+i*size/10,oy+size);c.moveTo(ox,oy+i*size/10);c.lineTo(ox+size,oy+i*size/10);c.stroke()}for(const b of match.bots){let x=ox+b.x*s,y=oy+b.y*s;if(b.alive&&b.scanFlash){c.fillStyle=botColor(b.id)+'24';c.beginPath();c.moveTo(x,y);c.arc(x,y,47*s,rad(b.scanAngle-b.scanWidth),rad(b.scanAngle+b.scanWidth));c.fill()}c.save();c.translate(x,y);c.rotate(rad(b.angle));drawHoverIcon(c,2.4*s,b.alive?botColor(b.id):'#555',b.effectiveThrottle,b.alive,b.hitFlash>0,true);c.restore();c.save();c.translate(x,y);c.rotate(rad(b.turret));c.fillStyle=botColor(b.id);c.fillRect(0,-.5*s,3*s,s);c.restore();c.fillStyle='#fff';c.font='bold 12px monospace';c.textAlign='center';if(showNames)c.fillText(b.name+' '+b.health+'%',x,y-5*s-4)}for(const p of match.projectiles){c.fillStyle='#fff8b3';c.beginPath();c.arc(ox+p.x*s,oy+p.y*s,4,0,7);c.fill()}}
 try{buildWorld()}catch(err){console.warn('WebGL unavailable',err);fallback2d()}
 // Synthesized game sound effects only, with no borrowed recordings or music.
 let audio=null, master=null, engineOsc=null, engineGain=null, scanAt=Array(roster.length).fill(-100),noiseBuffer=null;
@@ -119,7 +112,7 @@ function effect(e){let b=match.bots[e.id],pan=(b.x-50)/60;
 function audioLoop(){if(!audio||!engineGain)return;let avg=match.bots.reduce((x,b)=>x+b.velocity,0)/match.bots.length;engineGain.gain.setTargetAtTime(running&&speed<=2?.025+avg*.045:0,audio.currentTime,.18);engineOsc.frequency.setTargetAtTime(41+avg*75,audio.currentTime,.15)}
 function makeCards(){
  const c=$('cards');c.replaceChildren();$('tabs').replaceChildren();
- roster.forEach((e,i)=>{const el=document.createElement('div');el.className='bot-card';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Inspect '+e.name);el.style.setProperty('--color',COLORS[i]);el.innerHTML='<div class="bot-heading"><strong></strong><span class="hp"></span></div><div class="bot-role"></div><div class="health"><i></i></div><div class="fuel-info"><span>FUEL</span><b class="fuel-value"></b></div><div class="fuel-meter"><i></i></div><div class="stats"><div><b class="cycles"></b><span>CPU</span></div><div><b class="scans"></b><span>SCANS</span></div><div><b class="shots"></b><span>PULSES</span></div></div><div class="substat"><span class="drive"></span><span class="reload"></span></div><div class="substat"><span class="event-name"></span><span class="line"></span></div>';el.querySelector('.bot-role').textContent=e.code===PRESETS[i].code?PROFILES[i].title:'Custom program';el.addEventListener('click',()=>select(i));el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(i)}});c.append(el);
+ roster.forEach((e,i)=>{const el=document.createElement('div');el.className='bot-card';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Inspect '+e.name);el.style.setProperty('--color',COLORS[i]);el.innerHTML='<div class="bot-heading"><strong></strong><span class="hp"></span></div><div class="bot-role"></div><div class="health"><i></i></div><div class="fuel-info"><span>FUEL</span><b class="fuel-value"></b></div><div class="fuel-meter"><i></i></div><div class="stats"><div><b class="cycles"></b><span>CPU</span></div><div><b class="scans"></b><span>SCANS</span></div><div><b class="shots"></b><span>PULSES</span></div></div><div class="substat"><span class="drive"></span><span class="reload"></span></div><div class="substat"><span class="event-name"></span><span class="line"></span></div>';el.querySelector('.bot-role').textContent=e.code===PRESETS[i].code?BOT_CATALOG[i].profile.title:'Custom program';el.addEventListener('click',()=>select(i));el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(i)}});c.append(el);
  const tab=document.createElement('button');tab.textContent=e.name;tab.style.setProperty('--color',COLORS[i]);tab.addEventListener('click',()=>select(i));$('tabs').append(tab)});
 }
 function updateUI(force=false){
