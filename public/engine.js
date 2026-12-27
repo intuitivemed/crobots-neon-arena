@@ -43,58 +43,7 @@ int main() {
     drive(d, 100);
   }
 }`},
-{ name:"PHANTOM", code:`// PHANTOM: virtual arena keep-away and closest observed game token.
-int main() {
-  int d = 0;
-  int r = 0;
-  int best = 0;
-  int bestd = 0;
-  int move = 0;
-  int x = 0;
-  int y = 0;
-  int i = 0;
-  int candidate = 0;
-  int gap = 0;
-  int score = 999;
-  while (1) {
-    // Examine six sectors of the fictional board, choosing the closest echo.
-    best = 0;
-    d = 0;
-    while (d < 360) {
-      r = scan(d, 30);
-      if (r > 0 && (best == 0 || r < best)) {
-        best = r;
-        bestd = d;
-      }
-      d = d + 60;
-    }
-    if (best > 0) {
-      // This is a toy keep-away game: seek an open direction on the board.
-      move = (bestd + 180) % 360;
-      cannon(bestd, best);
-    }
-    x = loc_x();
-    y = loc_y();
-    score = 999;
-    // Pick among the eight game-board directions, avoiding edge-facing moves.
-    i = 0;
-    while (i < 360) {
-      if (!((x < 24 && i > 90 && i < 270) ||
-            (x > 76 && (i < 90 || i > 270)) ||
-            (y < 24 && i > 180) ||
-            (y > 76 && i > 0 && i < 180))) {
-        gap = abs(i - move);
-        if (gap > 180) gap = 360 - gap;
-        if (gap < score) {
-          score = gap;
-          candidate = i;
-        }
-      }
-      i = i + 45;
-    }
-    drive(candidate, 100);
-  }
-}`},
+{ name:"PHANTOM", code:"// PHANTOM V2 \u2014 fictional Neon League board-game program only.\n// Remember the last visible game sector; keep the board movement loop short.\nint main() {\n int d=0; int r=0; int best=0; int b=0; int a=0; int q=0;\n int locked=0; int cycles=0; int x=0; int y=0; int m=90;\n while(1){\n  cycles=cycles+1;\n  if(locked==0 || cycles>=4){\n   best=0; d=0; cycles=0;\n   while(d<360){\n    r=scan(d,30);\n    if(r>0 && (best==0 || r<best)){best=r;b=d;}\n    d=d+60;\n   }\n   locked=best>0;\n  }\n  if(locked){\n   r=scan(b,12);\n   if(r==0){\n    a=b-24;\n    r=scan(a,12);\n    if(r==0){a=b+24;r=scan(a,12);}\n    if(r>0)b=(a+360)%360;\n   }\n   if(r>0){\n    // Only the fictional game action; no external systems or physical data.\n    q=scan(b,6);\n    if(q==0){\n     a=b-9;q=scan(a,6);\n     if(q==0){a=b+9;q=scan(a,6);}\n     if(q>0)b=(a+360)%360;\n    }\n    if(q>0)cannon(b,q);\n    m=(b+180+-15)%360;\n   }else{locked=0;}\n  }\n  x=loc_x(); y=loc_y();\n  if(x<16){if(m>90 && m<270)m=(m<180)*90+(m>=180)*270;}\n  if(x>100-16){if(m<90 || m>270)m=(m<90)*90+(m>270)*270;}\n  if(y<16){if(m>180)m=(m<270)*180;}\n  if(y>100-16){if(m>0 && m<180)m=(m>=90)*180;}\n  if(x<16 && (m==90 || m==270))m=(m==90)*45+(m==270)*315;\n  if(x>100-16 && (m==90 || m==270))m=(m==90)*135+(m==270)*225;\n  drive(m,100);\n }\n}"},
 { name:"PERIZOOM", code:`// PERIZOOM: clockwise patrol, one-pass game scan.
 int main() {
   int leg = 0;
@@ -247,6 +196,7 @@ const LEGACY_EMBER_CODE = `int main() {
     drive(d, 55);
   }
 }`;
+const LEGACY_PHANTOM_V1_CODE = "// PHANTOM: virtual arena keep-away and closest observed game token.\nint main() {\n  int d = 0;\n  int r = 0;\n  int best = 0;\n  int bestd = 0;\n  int move = 0;\n  int x = 0;\n  int y = 0;\n  int i = 0;\n  int candidate = 0;\n  int gap = 0;\n  int score = 999;\n  while (1) {\n    // Examine six sectors of the fictional board, choosing the closest echo.\n    best = 0;\n    d = 0;\n    while (d < 360) {\n      r = scan(d, 30);\n      if (r > 0 && (best == 0 || r < best)) {\n        best = r;\n        bestd = d;\n      }\n      d = d + 60;\n    }\n    if (best > 0) {\n      // This is a toy keep-away game: seek an open direction on the board.\n      move = (bestd + 180) % 360;\n      cannon(bestd, best);\n    }\n    x = loc_x();\n    y = loc_y();\n    score = 999;\n    // Pick among the eight game-board directions, avoiding edge-facing moves.\n    i = 0;\n    while (i < 360) {\n      if (!((x < 24 && i > 90 && i < 270) ||\n            (x > 76 && (i < 90 || i > 270)) ||\n            (y < 24 && i > 180) ||\n            (y > 76 && i > 0 && i < 180))) {\n        gap = abs(i - move);\n        if (gap > 180) gap = 360 - gap;\n        if (gap < score) {\n          score = gap;\n          candidate = i;\n        }\n      }\n      i = i + 45;\n    }\n    drive(candidate, 100);\n  }\n}";
 const LEGACY_PHANTOM_CODE = `int main() {
   int d = 120;
   int r = 0;
@@ -632,7 +582,7 @@ export function upgradeRoster(entries){
    if(e.code===LEGACY_EMBER_CODE || e.code===LEGACY_EMBER_LOW_SPEED_CODE || e.code===LEGACY_EMBER_FULL_SPEED_CODE || e.code===PRESETS[1].code.replace('// SharpShooter:', '// EMBER:'))return {...PRESETS[1]};
    return {...e,name:PRESETS[1].name};
   }
-  if(i===2 && e.name==='PHANTOM' && (e.code===LEGACY_PHANTOM_CODE || e.code===LEGACY_PHANTOM_RETREAT_CODE || e.code===LEGACY_PHANTOM_LOW_SPEED_CODE || e.code===LEGACY_PHANTOM_FULL_SPEED_CODE))return {...PRESETS[2]};
+  if(i===2 && e.name==='PHANTOM' && (e.code===LEGACY_PHANTOM_V1_CODE || e.code===LEGACY_PHANTOM_CODE || e.code===LEGACY_PHANTOM_RETREAT_CODE || e.code===LEGACY_PHANTOM_LOW_SPEED_CODE || e.code===LEGACY_PHANTOM_FULL_SPEED_CODE))return {...PRESETS[2]};
   if(i===3 && e.name==='ATLAS'){
    if(e.code===LEGACY_ATLAS_CODE || e.code===LEGACY_ATLAS_PATROL_CODE || e.code===LEGACY_ATLAS_LOW_SPEED_CODE || e.code===LEGACY_ATLAS_FULL_SPEED_CODE || e.code===PRESETS[3].code.replace('// PERIZOOM:', '// ATLAS:'))return {...PRESETS[3]};
    return {...e,name:PRESETS[3].name};
