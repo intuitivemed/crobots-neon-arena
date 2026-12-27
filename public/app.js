@@ -4,9 +4,9 @@ import {layout3DLabels} from './arena-labels.js';
 import {PRESETS,COLORS,compile,newMatch,step,result,SLOTS,RELOAD,LIMIT,SPEC_VERSION,upgradeRoster} from './engine.js';
 const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180;
 const PROFILES=[
- {title:'The Hunter',description:'Searches for game competitors and follows the detected echo. The simple routine is responsive, but does not anticipate future board positions.',speed:'20% searching · 60% pursuing'},
+ {title:'The Hunter',description:'Searches for virtual board echoes, refines the observed sector, and approaches distant pieces faster while saving finite game fuel near them.',speed:'10% searching · distance-based pursuit'},
  {title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
- {title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks.',speed:'100% throttle'},
+ {title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Saves finite game fuel by requesting less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
  {title:'The Perimeter Runner',description:'Circles the fictional arena at full speed and scans the interior. Uses a single-pass routine instead of a second confirmation scan, with a focus on staying mobile.',speed:'100% throttle'},
  {title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'},
  {title:'The Pinwheel',description:'A virtual board-game challenger with a distinctive looping movement pattern.',speed:'Dynamic throttle'}
