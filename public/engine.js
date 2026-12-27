@@ -1,6 +1,8 @@
 // Original, educational game implementation. All quantities are fictional arena units.
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
+// Abstract game resource: all bots have the same fictional energy budget.
+export const FUEL_CAPACITY=100, FUEL_RECHARGE=0.5, SPEC_VERSION="neon-1.2";
 export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c','#ef74c9'];
 export const PRESETS=[
 { name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
@@ -590,7 +592,7 @@ export function upgradeRoster(entries){
   return {...e};
  });
 }
-const ARITY={scan:2,cannon:2,forecast_pulse:0,drive:2,damage:0,loc_x:0,loc_y:0,speed:0,rand:1,abs:1,sqrt:1,heading:0};
+const ARITY={scan:2,cannon:2,forecast_pulse:0,drive:2,damage:0,loc_x:0,loc_y:0,speed:0,fuel:0,rand:1,abs:1,sqrt:1,heading:0};
 const precedence={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6};
 export function compile(src){
  if(src.length>24000)throw Error('Program is too long (24,000 characters maximum).');
@@ -649,7 +651,7 @@ export function newMatch(entries,seed=42){
  if(entries.length>4){const side=Math.ceil(Math.sqrt(entries.length));points.length=0;for(let y=0;y<side;y++)for(let x=0;x<side;x++)points.push([5+90*(x+.5)/side,5+90*(y+.5)/side]);for(let i=points.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[points[i],points[j]]=[points[j],points[i]]}}
  const compiled=new Map();
  const bots=entries.map((e,i)=>{let [x,y]=points[(i+offset)%points.length];if(!compiled.has(e.code))compiled.set(e.code,compile(e.code));return{
-   id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,health:100,alive:true,code:compiled.get(e.code),
+   id:i,name:e.name,color:COLORS[i%COLORS.length],x,y,angle:Math.floor(random()*360),desired:0,velocity:0,throttle:0,effectiveThrottle:0,fuel:FUEL_CAPACITY,health:100,alive:true,code:compiled.get(e.code),
    vm:{pc:0,stack:[],vars:{},cycles:0,halted:false,line:1},reloading:0,scanAngle:0,scanWidth:0,scanFlash:0,turret:0,fireFlash:0,hitFlash:0,scans:0,shots:0,forecasts:0,echoes:[],damageDealt:0,eliminated:0,active:0,last:'Ready'
  }});
  return {seed,random,bots,tick:0,round:0,projectiles:[],events:[],history:[],over:false,winner:null};
@@ -697,7 +699,7 @@ function builtin(m,b,name,args){
  if(accepted){b.forecasts++;b.last='Predicted game pulse';m.events.at(-1).forecast=true;}
  return accepted;
  }
- case 'damage':return 100-b.health;case 'loc_x':return Math.round(b.x);case 'loc_y':return Math.round(b.y);case 'speed':return Math.round(b.velocity*100);case 'heading':return Math.round(b.angle);
+ case 'fuel':return Math.floor(b.fuel+1e-9);case 'damage':return 100-b.health;case 'loc_x':return Math.round(b.x);case 'loc_y':return Math.round(b.y);case 'speed':return Math.round(b.velocity*100);case 'heading':return Math.round(b.angle);
  case 'rand':return Math.floor(m.random()*Math.max(1,Math.min(1000000,Math.abs(args[0]))));case 'abs':return Math.abs(args[0]);case 'sqrt':return Math.floor(Math.sqrt(Math.max(0,args[0])));
  default:return 0;
  }
@@ -718,7 +720,7 @@ function hurt(m,b,amount,owner,x,y){
  b.health-=n;b.hitFlash=7;b.last='Damage −'+n;
  if(owner!==null&&owner!==b.id)m.bots[owner].damageDealt+=n;
  signal(m,'hit',b,{amount:n,x,y});
- if(b.health<=0){b.alive=false;b.throttle=0;b.velocity=0;b.eliminated=m.tick;signal(m,'destroy',b,{x:b.x,y:b.y})}
+ if(b.health<=0){b.alive=false;b.throttle=0;b.effectiveThrottle=0;b.velocity=0;b.eliminated=m.tick;signal(m,'destroy',b,{x:b.x,y:b.y})}
 }
 export function step(m){
  if(m.over)return;
@@ -732,7 +734,11 @@ export function step(m){
  if(!b.alive)continue;
  if(m.tick===1)b.desired=b.angle;
  let turn=((b.desired-b.angle+540)%360)-180;b.angle=norm(b.angle+clamp(turn,-18,18));
- b.velocity+=(b.throttle/100*0.72-b.velocity)*0.18;
+ // A game resource, not a physical energy or propulsion model.
+ const available=b.fuel+FUEL_RECHARGE;
+ b.effectiveThrottle=Math.min(b.throttle,100*Math.sqrt(available));
+ b.fuel=clamp(available-(b.effectiveThrottle/100)**2,0,FUEL_CAPACITY);
+ b.velocity+=(b.effectiveThrottle/100*0.72-b.velocity)*0.18;
  let x=b.x+Math.cos(rad(b.angle))*b.velocity,y=b.y+Math.sin(rad(b.angle))*b.velocity;
  if(x<3||x>97||y<3||y>97){b.velocity*=0.3;b.desired=norm(b.angle+130);b.last='Boundary'}
  b.x=clamp(x,3,97);b.y=clamp(y,3,97);
@@ -748,4 +754,4 @@ export function step(m){
  const alive=m.bots.filter(b=>b.alive);
  if(alive.length<=1||m.tick>=LIMIT){m.over=true;const rank=[...m.bots].sort((a,b)=>b.health-a.health||b.damageDealt-a.damageDealt||a.id-b.id);m.winner=alive.length===1?alive[0].id:(rank[0].health===rank[1]?.health&&rank[0].damageDealt===rank[1]?.damageDealt?null:rank[0].id)}
 }
-export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,bots:m.bots.map(b=>({name:b.name,health:b.health,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}
+export function result(m){return {tick:m.tick,winner:m.winner,over:m.over,bots:m.bots.map(b=>({name:b.name,health:b.health,fuel:Math.round(b.fuel*100)/100,cycles:b.vm.cycles,scans:b.scans,shots:b.shots,forecasts:b.forecasts,damage:b.damageDealt}))}}

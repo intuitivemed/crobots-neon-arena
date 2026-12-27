@@ -1,5 +1,5 @@
 {
-  "specVersion": "neon-1.0",
+  "specVersion": "neon-1.2",
   "scope": "fictional browser game only",
   "sourceOfTruth": "engine.js",
   "program": {
@@ -90,7 +90,17 @@
     "maxTurnDegreesPerTick": 18,
     "wallDamage": false,
     "worldUpdatesAfterInstructionBudget": true,
-    "matchLimitWorldTicks": 2200
+    "matchLimitWorldTicks": 2200,
+    "fuel": {
+      "capacity": 100,
+      "initial": 100,
+      "rechargeEachWorldTick": 0.5,
+      "movementCost": "(effectiveThrottle/100)^2 per world tick",
+      "effectiveThrottle": "min(requestedThrottle, 100*sqrt(remainingFuel+0.5))",
+      "otherActionsConsumeFuel": false,
+      "zeroFuelSustainableThrottlePercent": 70.71067811865476,
+      "updates": "after the VM instruction budget once per world tick"
+    }
   },
   "energyPulse": {
     "maxGameRange": 90,
@@ -165,6 +175,10 @@
       "args": [
         "n"
       ]
+    },
+    "fuel": {
+      "args": [],
+      "returns": "remaining virtual game fuel, integer rounded down, 0–100"
     }
   },
   "endRules": {
@@ -188,10 +202,10 @@
     "resultsFormat": "neon-tournament-v1"
   },
   "largeArena": {
-    "specVersion": "neon-1.1",
+    "specVersion": "neon-1.2",
     "minimumCompetitors": 2,
     "maximumCompetitors": 1000,
-    "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5\u201395 range; same 100 \u00d7 100 board",
+    "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5–95 range; same 100 × 100 board",
     "sameVirtualInstructionsPerTick": 60,
     "rendering": "Overhead canvas, worker-based simulation; timing never changes VM budget",
     "resultsFormat": "neon-mass-results-v1",
