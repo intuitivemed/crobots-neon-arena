@@ -199,12 +199,13 @@
       "duel",
       "ffa"
     ],
-    "duelPairs": 6,
+    "duelPairs": 21,
     "duelStartingOrdersPerSeed": 2,
     "browserLocal": true,
     "publicLeaderboard": false,
     "robotFileFormat": "neon-robot-v1",
-    "resultsFormat": "neon-tournament-v1"
+    "resultsFormat": "neon-tournament-v1",
+    "defaultRosterSize": 7
   },
   "largeArena": {
     "specVersion": "neon-1.3",
