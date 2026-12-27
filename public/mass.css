@@ -7,3 +7,70 @@
 .mass-intro{margin-bottom:14px}.mass-intro h1{font-size:clamp(26px,3.2vw,38px)}.mass-viewport.classic-active{aspect-ratio:1.28;max-height:68vh;min-height:310px}.mass-board>p.workspace-note{margin:6px 0 10px}.lineup-jump{display:none}.mass-board .mass-count{margin:6px 0}.mass-board #viewStatus{margin:3px 0 6px}.mass-controls{scroll-margin-top:10px}@media(max-width:820px){.mass-grid .mass-board{grid-row:1}.lineup-jump{display:inline-block;color:#70e1d3;font-size:13px}.mass-viewport.classic-active{aspect-ratio:1;max-height:none;min-height:280px}.mass-intro p{font-size:13px}.mass-intro{margin-bottom:10px}.mass-kpis{gap:10px}.mass-board h2{margin-bottom:4px}.mass-board button{font-size:13px;padding:7px 9px}}
 
 .mass-viewport .robot-label{font-size:10px;min-width:0;padding:2px 4px}@media(max-width:820px){.mass-viewport .robot-label{font-size:9px;padding:2px 3px}.mass-viewport .robot-label .hp-value{display:none}.view-tools label:has(#followBot){width:100%}}
+
+/* Arena-first layout: keep the game visible and move setup into a separate screen. */
+.arena-first [hidden]{display:none!important}
+.arena-first .arena-topbar{height:60px;padding:0 18px;position:relative}
+.arena-first .brand-icon{width:36px;height:36px;font-size:28px}
+.arena-first .brand{gap:9px}
+.arena-first .brand strong{font-size:15px}
+.arena-first .brand small{font-size:9px;letter-spacing:.10em}
+.arena-first .settings-button{padding:8px 12px}
+.arena-shell{max-width:1390px;margin:0 auto;padding:14px 18px 24px}
+.arena-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:16px;align-items:start}
+.arena-first .arena-primary{background:#0d1721;padding:12px;border-radius:10px;min-width:0}
+.arena-first .compact-head{align-items:center;flex-wrap:nowrap;gap:10px;margin:0 0 8px}
+.compact-head .eyebrow{font-size:10px;letter-spacing:.10em}
+.compact-head h1{font-size:clamp(20px,3vw,31px);letter-spacing:-.03em;margin:1px 0 2px}
+.seed-label{color:#91a7b6;font:11px ui-monospace,monospace}
+.arena-first .mass-kpis{gap:18px;flex-shrink:0}
+.arena-first .mass-kpis strong{font-size:23px;white-space:nowrap}
+.arena-transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.arena-transport button,.arena-viewbar button{font-size:13px;padding:8px 12px}
+.arena-transport .primary{min-width:112px}
+.arena-speed{display:flex;gap:6px;align-items:center;color:#9cb1c2;font-size:12px;margin-left:auto}
+.arena-speed select{font-size:13px;padding:7px 8px}
+.arena-first .mass-viewport{width:min(100%,calc(100svh - 250px));max-width:none;max-height:none;min-height:0;aspect-ratio:1;margin:0 auto;border-radius:7px}
+.arena-first .mass-viewport.classic-active{width:100%;max-height:calc(100svh - 250px);aspect-ratio:1.28;min-height:300px}
+.arena-viewbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 0 0}
+.arena-viewbar #viewStatus{font-size:11px;margin:2px 0}
+.view-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.arena-viewbar button{padding:6px 9px}
+.arena-standings{background:#101b26;border:1px solid #29404f;padding:14px;border-radius:10px;min-width:0}
+.standings-head h2{font-size:19px;margin:0 0 3px}
+.standings-head{margin-bottom:10px}
+.arena-first .mass-rank{max-height:65vh}
+.arena-first .mass-rank .rank{font-size:12px;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.7fr));gap:4px}
+.standings-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:12px}
+.standings-actions small{color:#8fa4b5;font-size:11px}
+.standings-actions button{font-size:12px}
+#arenaNotice{color:#ffbda8;padding:6px 0}
+.settings-screen{max-width:1060px;margin:auto}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.settings-head h1{margin-top:5px;font-size:27px}
+.settings-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.settings-options{display:grid;gap:14px}
+.settings-panel h2{font-size:20px}
+.seed-switch,.fixed-seed{display:flex;align-items:center;gap:8px;font-size:14px;margin:11px 0}
+.seed-switch input{accent-color:#56eadb}
+.fixed-seed input{width:120px}
+.settings-panel .view-tools{margin:12px 0}
+.settings-link{display:block;padding:12px;color:#83f1e5;text-decoration:none;border:1px solid #35546a;border-radius:7px;margin-top:10px;background:#0c1721;font-weight:650}
+.secondary-link{color:#b3c7d5}
+@media(max-width:880px){
+ .arena-first .arena-topbar{height:52px;padding:0 10px}.arena-first .brand-icon{width:30px;height:30px;font-size:23px}
+ .arena-first .brand strong{font-size:13px;letter-spacing:.035em}.arena-first .brand small{font-size:8px;margin-top:2px}
+ .arena-first .settings-button{font-size:12px;padding:7px 8px}
+ .arena-shell{padding:7px 7px 18px}.arena-layout,.settings-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .arena-first .arena-primary{padding:8px;border-radius:8px}.arena-first .compact-head{margin-bottom:6px}
+ .arena-first .mass-kpis{gap:12px}.arena-first .mass-kpis strong{font-size:20px}
+ .arena-transport{gap:5px;margin-bottom:7px;flex-wrap:nowrap}.arena-transport .primary{min-width:0;flex:1}
+ .arena-transport button{padding:8px 8px;font-size:12px}.arena-speed{gap:0;margin-left:0}.arena-speed span{display:none}.arena-speed select{padding:7px 4px;font-size:12px}
+ .arena-first .mass-viewport{width:100%;max-height:none;min-height:0;aspect-ratio:1}
+ .arena-first .mass-viewport.classic-active{width:100%;max-height:none;min-height:0;aspect-ratio:1}
+ .arena-viewbar{padding-top:5px;gap:4px}.arena-viewbar #viewStatus{font-size:10px}
+ .view-buttons{justify-content:flex-end}.arena-viewbar button{font-size:11px;padding:5px 7px}
+ .arena-standings{padding:11px}.arena-first .mass-rank{max-height:unset}.settings-head h1{font-size:23px}
+ .settings-head{margin:6px 3px 12px}.settings-grid .mass-controls{padding:13px}
+}
+@media(max-width:350px){.arena-transport button{padding:7px 6px;font-size:11px}.arena-transport{gap:4px}.arena-first .brand strong{font-size:11px}.arena-first .brand small{display:none}}
