@@ -1,7 +1,7 @@
 // Original, educational game implementation. All quantities are fictional arena units.
 export const ARENA=100, SLOTS=60, RELOAD=15, LIMIT=2200;
 export const MAX_MATCH_ROBOTS=1000;
-export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c'];
+export const COLORS=['#55efdf','#ff985a','#bc93ff','#f1d35f','#8ee77c','#ef74c9'];
 export const PRESETS=[
 { name:"SHARK", code:`// SHARK: pursuit robot in the fictional arena.
 int main() {
@@ -219,7 +219,8 @@ if(vr*vr+vt*vt>10000){vr=0;vt=0;}else{0;!0;}
 t=r*100/(400-vr)+2;hr=r*100+vr*t;u=vt*t*573/hr;
 cannon((b*10+5-10*e+u+5)/10,(hr+50)/100);
 0;0;0;0;0;0;0;0;0;0;!0;
-}}`}
+}}`},
+{ name:"Pinwheel", code:"// PINWHEEL: a virtual Neon League game piece. Reuses the existing game preset, with a looping board-motion pattern.\nint main() {\n  int d = 0;\n  int r = 0;\n  int a = 0; int i = 0; int h=0;\n  while (1) {\n    d = (d + 24) % 360;\n    r = scan(d, 24);\n    if (r > 0) {\n      // Confirm the game echo with a narrower sector.\n      r = 0;\n      a = d - 24;\n      while (a <= d + 24 && r == 0) {\n        r = scan(a, 6);\n        if (r > 0) {\n          // Predict a future cell using successive game echoes.\n          if (!forecast_pulse()) cannon(a, r);\n        } else {\n          a = a + 12;\n        }\n      }\n    }\n    if(i%16==0){h=(h+90)%360;drive(h,100);} i=i+1;\n  }\n}"}
 ];
 // Preserve customized saved programs; migrate only the unmodified original preset.
 const LEGACY_VECTOR_CODE = `// A simple arena robot.
