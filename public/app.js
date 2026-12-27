@@ -8,7 +8,8 @@ const PROFILES=[
  {title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
  {title:'The Evader',description:'Surveys the game board and prioritizes the closest detected competitor. Tries to keep its distance, choosing open paths rather than steering directly into board edges.',speed:'100% throttle'},
  {title:'The Perimeter Runner',description:'Circles the fictional arena at full speed and scans the interior. Uses a single-pass routine instead of a second confirmation scan, with a focus on staying mobile.',speed:'100% throttle'},
- {title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'}
+ {title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'},
+ {title:'The Pinwheel',description:'A virtual board-game challenger with a distinctive looping movement pattern.',speed:'Dynamic throttle'}
 ];
 function updateProfile(){
  const p=PROFILES[selected],stock=$('code').value===PRESETS[selected].code;
@@ -19,7 +20,7 @@ function updateProfile(){
  $('profileSpeed').textContent=p.speed;
 }
 
-let roster=PRESETS.map(e=>({...e}));try{const x=JSON.parse(localStorage.getItem('neon-roster-v1'));if(Array.isArray(x)&&(x.length===4||x.length===PRESETS.length)){x.forEach(e=>compile(e.code));roster=upgradeRoster(x.map(e=>({name:String(e.name).slice(0,18),code:e.code})));if(roster.length===4)roster.push({...PRESETS[4]});try{localStorage.setItem('neon-roster-v1',JSON.stringify(roster))}catch{}}}catch{}
+let roster=PRESETS.map(e=>({...e}));try{const x=JSON.parse(localStorage.getItem('neon-roster-v1'));if(Array.isArray(x)&&(x.length>=4&&x.length<=PRESETS.length)){x.forEach(e=>compile(e.code));roster=upgradeRoster(x.map(e=>({name:String(e.name).slice(0,18),code:e.code})));for(let i=roster.length;i<PRESETS.length;i++)roster.push({...PRESETS[i]});try{localStorage.setItem('neon-roster-v1',JSON.stringify(roster))}catch{}}}catch{}
 let showNames=true;
 let selected=0, matchEntries=roster.map(e=>({...e})), match=newMatch(matchEntries,42), running=false, speed=1, started=false, dirty=false, mode='orbit', angle=0.83, elevation=1.02, zoom=1.03, last=performance.now(), acc=0, lastUI=0, tournament=false, audioOn=true;
 function seed(){return Math.max(1,Math.min(9999999,Math.trunc(Number($('seed').value)||42)))}
