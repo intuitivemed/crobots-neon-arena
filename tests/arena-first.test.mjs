@@ -11,5 +11,5 @@ test('root and bookmarked arena show the same arena-first page without setup vis
  assert.match(html,/<option value="map" selected>Overhead/);assert.match(html,/href=".\/workshop.html"/);
  assert.ok(html.indexOf('id="arenaScreen"')<html.indexOf('id="settingsScreen"'));
  const workshop=readFileSync(new URL('../public/workshop.html',import.meta.url),'utf8');
- assert.match(workshop,/id="workshopCode"/);assert.match(workshop,/id="testSlot"[\s\S]*?<option value="6">7<\/option>/);
+ assert.match(workshop,/id="workshopCode"/);assert.match(workshop,/id="testSlot"/);
 });

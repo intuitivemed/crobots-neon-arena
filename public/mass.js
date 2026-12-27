@@ -1,6 +1,8 @@
 import {drawHoverIcon} from './rocket-visuals.js';
 import {createArenaSound} from './arena-sound.js';
-import {compile,MAX_MATCH_ROBOTS,COLORS,SPEC_VERSION} from './engine.js';
+import {compile,MAX_MATCH_ROBOTS,SPEC_VERSION} from './simulation.js';
+import {BOT_CATALOG,COLORS} from './bot-catalog.js';
+import {populateOptions} from './ui-selectors.js';
 import {normalizeSeed,newGameSeed} from './arena-settings.js';
 import {countRobots,normalizeCount,presetLineup,addPreset,expandLineup} from './lineup.js';
 const $=id=>document.getElementById(id),canvas=$('massCanvas'),ctx=canvas.getContext('2d');
@@ -55,4 +57,5 @@ $('massStep').onclick=()=>{if(soundOn)sound.unlock();worker?.postMessage({type:'
 $('massReset').onclick=()=>{if(entries){chooseSeed();launch()}};
 $('massRate').onchange=()=>{if(Number($('massRate').value)!==1)sound.setRunning(false);worker?.postMessage({type:'rate',rate:Number($('massRate').value)})};
 $('massExport').onclick=()=>worker?.postMessage({type:'result'});
+populateOptions($('presetChoice'),BOT_CATALOG.map((p,index)=>[String(index),p.name]));
 renderLineup();entries=expandLineup(lineup);chooseSeed();launch();

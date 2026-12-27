@@ -1,4 +1,4 @@
-import {newMatch,step,result,LIMIT} from './engine.js';
+import {newMatch,step,result,LIMIT} from './simulation.js';
 let m=null,playing=false,rate=1,last=0,workMs=0,count=0,next=null,effects={};
 function snapshot(){if(!m)return;const living=m.bots.reduce((n,b)=>n+(b.alive?1:0),0);postMessage({type:'state',tick:m.tick,round:m.round,living,total:m.bots.length,over:m.over,winner:m.winner,reason:m.reason,workMs,count,effects,stats:m.bots.map(b=>({name:b.name,health:b.health,fuel:b.fuel,score:b.damageDealt,scans:b.scans,cycles:b.vm.cycles})),positions:m.bots.map(b=>[b.x,b.y,b.health,b.id,b.angle,b.turret,b.scanAngle,b.scanWidth,b.scanFlash,b.fireFlash,b.hitFlash,b.velocity,b.effectiveThrottle]),tokens:m.projectiles.map(p=>[p.x,p.y])});effects={};}
 function tick(){let start=performance.now();step(m);for(const e of m.events)if(e.type!=='drive'&&(e.type!=='scan'||e.result))effects[e.type]=true;workMs+=performance.now()-start;count++;}

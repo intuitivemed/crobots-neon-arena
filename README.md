@@ -27,3 +27,12 @@ Overhead is the default at every size; optional classic 3D is available for up t
 All fictional game pieces start with 100 fuel. Fuel never regenerates. Movement cost per world tick is linear in paid throttle fraction; when empty, a requested drive is capped at 5% without consuming fuel; a 0% request still stops movement gradually. The gauge and `fuel()` report remaining reserve. No other game action consumes fuel. If every remaining piece is empty and no integrity is lost for 100 ticks, the match ends early. At a stalemate or the 2,200-tick limit, highest remaining integrity wins; equal highest integrity is a draw regardless of game score. Match exports identify the ruleset and finish reason.
 
 The home page opens directly to a seven-preset free-for-all. A fresh seed is selected at each new match by default; fixed seeds, lineup, view, and the workshop are available behind Settings. The original workshop and its classic test arena are at [workshop.html](public/workshop.html).
+
+### Code organization
+- `public/bot-programs.js`: seven independent toy-language stock programs and exact saved-preset migration rules.
+- `public/simulation.js`: renderer-independent virtual machine, match rules, and state transitions; takes any supplied lineup.
+- `public/bot-catalog.js`: names, colors, and character descriptions for the UI, derived from the program catalog.
+- `public/mass-worker.js`: worker adapter that runs the simulation; the arena UI consumes snapshots.
+- `public/mass.js`, `public/app.js`, and presentation helpers: browser UI and game visualization.
+- `public/engine.js`: compatibility facade retaining existing imports for local scripts.
+Changing a stock program cannot directly change presentation or engine rules. The UI builds preset selectors from the catalog; custom saved program storage is separate.

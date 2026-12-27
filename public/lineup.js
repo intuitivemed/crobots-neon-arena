@@ -1,4 +1,5 @@
-import {PRESETS,MAX_MATCH_ROBOTS} from './engine.js';
+import {PRESETS} from './bot-programs.js';
+import {MAX_MATCH_ROBOTS} from './simulation.js';
 
 // Match roster only: one independent virtual game piece per copy.
 export const countRobots=rows=>rows.reduce((sum,row)=>sum+row.qty,0);

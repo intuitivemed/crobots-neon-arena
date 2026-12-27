@@ -1,6 +1,10 @@
-import {compile,PRESETS} from './engine.js';
+import {compile} from './simulation.js';
+import {PRESETS} from './bot-programs.js';
+import {populateOptions} from './ui-selectors.js';
 
 const $=id=>document.getElementById(id);
+populateOptions($('robotTemplate'),[['blank','Blank starter'],...PRESETS.map((p,i)=>[String(i),p.name])]);
+populateOptions($('testSlot'),PRESETS.map((p,i)=>[String(i),String(i+1)]));
 const BLANK={name:'My Robot',code:'// A new program for the fictional Neon League arena.\nint main() {\n  while (1) {\n    drive(90, 35);\n  }\n}\n',description:''};
 let current={signedIn:false,robots:[]},activeId=null,baseline={...BLANK},forcedDirty=false,busy=false;
 
