@@ -19,3 +19,6 @@ Open **Custom lineup · 2–1,000** from the home page. Enter any integer total 
 ## Large-arena benchmark
 
 Run `node benchmarks/scaling.mjs` using Node 24 to reproduce mixed-preset full matches and a 25-tick, all-alive scan-only stress workload. CPU-only timings exclude browser drawing and messaging. On the development cloud machine, 1,000 mixed competitors finished a seeded match in roughly 0.4 seconds of simulation, with early ticks averaging 38 ms (peak 135 ms). Sustained 1,000-competitor scan-only testing averaged about 124 ms/tick (95th percentile 160 ms). The normal playback interval is 72 ms, so the latter cannot sustain nominal 1× on this machine. This is not a performance guarantee on every device or arbitrary valid program. A Worker keeps the interface separate from simulation; the arena uses compact Canvas rendering rather than 1,000 detailed 3D models.
+
+### Custom arena display
+Small custom lineups (2–32) default to the original-style 3D arena with enlarged tracked robot models, independent rotating cannon graphics and integrity labels. The overhead view is available at every size and is automatic above 32; zoom/pan reveals detailed markers for dense lineups. The Large graphics toggle only changes rendering, not the game rules.
