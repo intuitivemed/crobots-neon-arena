@@ -28,7 +28,7 @@ Open [Large arena](./mass.html) for 2–1,000 simultaneous virtual competitors. 
 | Initial places | (18,18), (82,18), (82,82), (18,82), rotated by seed |
 | Game degrees | 0 +x, 90 +y, 180 −x, 270 −y; normalize modulo 360 |
 | Start integrity | 100 per virtual piece |
-| Movement | 0–100% throttle; speed capped at 0.72 game units/tick; 18-degree turn limit per tick; speed approaches fuel-limited speed gradually. Fuel reserve 100, recharges 0.5 per world tick, movement costs (effective throttle/100)² per tick. If short of energy, effective throttle falls automatically; at zero fuel a 100% request sustains about 71%. Other game actions do not consume fuel. |
+| Movement | 0–100% throttle; speed capped at 0.72 game units/tick; 18-degree turn limit per tick; speed approaches fuel-limited speed gradually. Fuel reserve 100, recharges 0.5 per world tick, movement costs effective throttle/100 per tick (linear). If short of energy, effective throttle falls automatically; at zero fuel a 100% request sustains 50%. Other game actions do not consume fuel. |
 | Boundary | Positions stay between 3 and 97; edge contact reduces speed and changes game heading, but doesn't remove integrity |
 | Virtual pulse maximum range | 90 game units; at most two active tokens; 15-world-tick cooldown |
 | Pulse effect | Game token arrives at its selected board location; affected pieces within 7 game units lose up to 30 integrity, with a smaller effect farther from the center |

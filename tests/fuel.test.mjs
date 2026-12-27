@@ -7,12 +7,15 @@ test('game fuel costs once per tick, caps at 100, and limits effective movement 
  assert.equal(FUEL_CAPACITY,100);assert.equal(FUEL_RECHARGE,0.5);
  let m=setup(100);step(m);assert.equal(m.bots[0].fuel,99.5);assert.equal(m.bots[0].effectiveThrottle,100);
  for(let i=1;i<200;i++)step(m);assert.equal(m.bots[0].fuel,0);step(m);
- assert.ok(Math.abs(m.bots[0].effectiveThrottle-100*Math.sqrt(.5))<1e-8);assert.ok(m.bots[0].fuel<1e-8);
+ assert.ok(Math.abs(m.bots[0].effectiveThrottle-50)<1e-8);assert.ok(m.bots[0].fuel<1e-8);
  for(let i=0;i<50;i++)step(m);assert.ok(m.bots[0].fuel>=0);assert.equal(result(m).bots[0].fuel,0);
- m.bots[0].throttle=50;step(m);assert.ok(Math.abs(m.bots[0].fuel-.25)<1e-8);assert.equal(m.bots[0].effectiveThrottle,50);
+ m.bots[0].throttle=50;step(m);assert.equal(m.bots[0].fuel,0);assert.equal(m.bots[0].effectiveThrottle,50);
+ m.bots[0].throttle=25;step(m);assert.equal(m.bots[0].fuel,.25);assert.equal(m.bots[0].effectiveThrottle,25);
  m.bots[0].throttle=0;step(m);assert.ok(Math.abs(m.bots[0].fuel-.75)<1e-8);
  m=setup(0,99.9);step(m);assert.equal(m.bots[0].fuel,100);
- m=setup(50,50);step(m);assert.equal(m.bots[0].fuel,50.25);
+ m=setup(50,50);step(m);assert.equal(m.bots[0].fuel,50);
+ m=setup(25,50);step(m);assert.equal(m.bots[0].fuel,50.25);
+ m=setup(75,50);step(m);assert.equal(m.bots[0].fuel,49.75);
 });
 test('fuel function is an integer observation of previous world tick; drive call count does not drain extra',()=>{
  const p={name:'fuel observer',code:'int main(){int q=0;while(1){q=fuel();drive(0,100);}}'};

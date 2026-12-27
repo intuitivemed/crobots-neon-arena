@@ -95,10 +95,10 @@
       "capacity": 100,
       "initial": 100,
       "rechargeEachWorldTick": 0.5,
-      "movementCost": "(effectiveThrottle/100)^2 per world tick",
-      "effectiveThrottle": "min(requestedThrottle, 100*sqrt(remainingFuel+0.5))",
+      "movementCost": "effectiveThrottle/100 per world tick (linear)",
+      "effectiveThrottle": "min(requestedThrottle,100*(remainingFuel+0.5))",
       "otherActionsConsumeFuel": false,
-      "zeroFuelSustainableThrottlePercent": 70.71067811865476,
+      "zeroFuelSustainableThrottlePercent": 50,
       "updates": "after the VM instruction budget once per world tick"
     }
   },

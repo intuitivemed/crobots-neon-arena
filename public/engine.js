@@ -736,8 +736,8 @@ export function step(m){
  let turn=((b.desired-b.angle+540)%360)-180;b.angle=norm(b.angle+clamp(turn,-18,18));
  // A game resource, not a physical energy or propulsion model.
  const available=b.fuel+FUEL_RECHARGE;
- b.effectiveThrottle=Math.min(b.throttle,100*Math.sqrt(available));
- b.fuel=clamp(available-(b.effectiveThrottle/100)**2,0,FUEL_CAPACITY);
+ b.effectiveThrottle=Math.min(b.throttle,100*available);
+ b.fuel=clamp(available-b.effectiveThrottle/100,0,FUEL_CAPACITY);
  b.velocity+=(b.effectiveThrottle/100*0.72-b.velocity)*0.18;
  let x=b.x+Math.cos(rad(b.angle))*b.velocity,y=b.y+Math.sin(rad(b.angle))*b.velocity;
  if(x<3||x>97||y<3||y>97){b.velocity*=0.3;b.desired=norm(b.angle+130);b.last='Boundary'}
