@@ -1,5 +1,5 @@
 {
-  "specVersion": "neon-1.3",
+  "specVersion": "neon-1.4",
   "scope": "fictional browser game only",
   "sourceOfTruth": "simulation.js",
   "program": {
@@ -92,15 +92,12 @@
     "worldUpdatesAfterInstructionBudget": true,
     "matchLimitWorldTicks": 2200,
     "fuel": {
-      "capacity": 100,
-      "initial": 100,
-      "rechargeEachWorldTick": 0,
-      "movementCost": "paid throttle / 100 per world tick (linear); free emergency crawl only when reserve is empty",
-      "effectiveThrottle": "if fuel > 0: min(requestedThrottle,100*remainingFuel); otherwise min(requestedThrottle,5)",
+      "unlimitedMovement": true,
+      "legacyFuelValue": 100,
+      "movementCost": 0,
+      "effectiveThrottle": "requested throttle (0\u2013100%)",
       "otherActionsConsumeFuel": false,
-      "zeroFuelSustainableThrottlePercent": 5,
-      "updates": "after the VM instruction budget once per world tick",
-      "emptyBehavior": "Requested drive is capped at 5%; zero request still stops gradually; fuel never regenerates."
+      "emptyBehavior": "No depletion; zero throttle still slows the piece gradually."
     }
   },
   "energyPulse": {
@@ -179,17 +176,13 @@
     },
     "fuel": {
       "args": [],
-      "returns": "remaining virtual game fuel, integer rounded down, 0\u2013100"
+      "returns": "100; compatibility observation for unlimited arcade movement"
     }
   },
   "endRules": {
     "lastActiveRobotWins": true,
-    "earlyStalemate": "All surviving robots have zero fuel and no integrity loss for 100 consecutive world ticks. Any integrity loss or surviving robot with fuel resets the timer.",
+    "earlyStalemate": "No fuel-exhaustion early finish under unlimited movement.",
     "atTimeLimit": [
-      "highest remaining integrity alone",
-      "draw if tied"
-    ],
-    "atEarlyStalemate": [
       "highest remaining integrity alone",
       "draw if tied"
     ]
@@ -208,7 +201,7 @@
     "defaultRosterSize": 7
   },
   "largeArena": {
-    "specVersion": "neon-1.3",
+    "specVersion": "neon-1.4",
     "minimumCompetitors": 2,
     "maximumCompetitors": 1000,
     "startPositionsForMoreThanFour": "Seed-shuffled distinct grid cell centers covering 5\u201395 range; same 100 \u00d7 100 board",
@@ -216,6 +209,18 @@
     "rendering": "Overhead canvas, worker-based simulation; timing never changes VM budget",
     "resultsFormat": "neon-mass-results-v1",
     "privateSavedProgramLimit": 24,
-    "copiesAreIndependent": true
+    "copiesAreIndependent": true,
+    "defaultRosterSize": 6,
+    "defaultStarters": [
+      "SHARK",
+      "PHANTOM",
+      "PERIZOOM",
+      "Metronome",
+      "Pinwheel",
+      "Cornerman"
+    ],
+    "optionalLegacyPresets": [
+      "SharpShooter"
+    ]
   }
 }

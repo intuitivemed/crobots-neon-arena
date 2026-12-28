@@ -74,3 +74,57 @@
  .settings-head{margin:6px 3px 12px}.settings-grid .mass-controls{padding:13px}
 }
 @media(max-width:350px){.arena-transport button{padding:7px 6px;font-size:11px}.arena-transport{gap:4px}.arena-first .brand strong{font-size:11px}.arena-first .brand small{display:none}}
+
+/* Neon Esports: broadcast framing and illuminated game-art, overhead only. */
+.arena-first{background:radial-gradient(ellipse at 20% 0,#191d3c 0,#0a0e20 42%,#070914 90%);color:#eaf4ff;min-height:100vh}
+.arena-first .arena-topbar{background:#090d21e8;border-bottom:1px solid #34466e;box-shadow:0 4px 25px #0004}
+.arena-first .brand-icon{color:#76f9ff;text-shadow:0 0 15px #63dfff;box-shadow:0 0 14px #56e2ff30;border-color:#59d3f9}
+.arena-first .brand strong{letter-spacing:.075em;font-weight:850}
+.arena-first .brand small{color:#9babc7;letter-spacing:.18em}
+.arena-first .arena-primary,.arena-first .arena-standings{background:linear-gradient(145deg,#141d37,#090f23 70%);border-color:#33446a;box-shadow:0 16px 45px #0005;border-radius:12px}
+.arena-first .arena-primary{padding:13px}
+.arena-first .arena-layout{grid-template-columns:minmax(0,1fr) minmax(286px,350px);gap:14px}
+.arena-first .eyebrow{color:#8eb6ff;letter-spacing:.13em;font-weight:800;font-size:10px}
+.broadcast-dot,.feed-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#67809d;box-shadow:0 0 0 3px #67809d22;margin-right:3px}
+.match-live .broadcast-dot,.match-live .feed-dot{background:#64fce4;box-shadow:0 0 10px #64fce4aa}
+.match-over #massState{color:#f5d987;text-shadow:0 0 16px #f3c76544}
+.arena-first .compact-head h1{font-weight:900;letter-spacing:.015em}
+.arena-first .mass-kpis>div{background:#080f24;border:1px solid #2f426d;border-radius:8px;padding:5px 10px;min-width:66px;text-align:center}
+.arena-first .mass-kpis small{color:#91aad0;letter-spacing:.13em;font-weight:750}
+.arena-first .mass-kpis strong{color:#6df5f5;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #6df5f544}
+.arena-first .primary{background:linear-gradient(100deg,#5af6ed,#7db8ff);color:#071625;font-weight:850;box-shadow:0 0 14px #4adcf333}
+.arena-first .secondary{background:#111a33;border-color:#4b5b80;color:#d7e6ff}
+.arena-first .arena-transport{margin-bottom:10px}
+.arena-first .mass-viewport{border:1px solid #638bd180;box-shadow:0 0 18px #5684fe24,inset 0 0 24px #3664d933;border-radius:8px;background:#070918}
+.arena-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:8px 0 4px;color:#98accd;font-size:10px;letter-spacing:.08em;font-weight:750}
+.arena-legend span{display:inline-flex;align-items:center;gap:5px}
+.arena-legend i{display:inline-block;width:9px;height:9px;flex-shrink:0}
+.legend-scan{border:1px solid #9bc9ff;background:#86b8ff55;border-radius:50% 50% 0 50%;transform:rotate(45deg)}
+.legend-projectile{border-radius:50%;background:#fff5b6;box-shadow:0 0 7px #ffd562}
+.legend-hit{border:2px solid #ff986c;border-radius:50%;box-shadow:0 0 6px #fb7d41}
+.legend-drive{background:linear-gradient(90deg,#1763f600,#6ee7ff,#fff);clip-path:polygon(0 50%,100% 0,100% 100%)}
+.arena-first .standings-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arena-first .standings-head h2{margin:3px 0 0;font-size:22px;letter-spacing:.01em}
+.arena-first #rankStatus{font-size:10px;text-align:right;color:#a8badd}
+.arena-first .mass-rank{display:grid;gap:5px;max-height:55vh}
+.roster-card{border:1px solid #364568;border-left:3px solid var(--bot-color);border-radius:7px;background:linear-gradient(100deg,#16213c,#0a1029);padding:7px 9px}
+.roster-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.roster-top strong{font-size:13px;color:var(--bot-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.roster-score{font:10px ui-monospace,monospace;color:#a9bad7;white-space:nowrap}
+.roster-meters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.meter-label{display:flex;align-items:center;justify-content:space-between;font:10px ui-monospace,monospace;color:#9cabca;margin-bottom:2px}
+.meter-label strong{color:#e8f3ff;font-weight:700}
+.meter-track{height:5px;border-radius:4px;background:#2b3853;overflow:hidden}
+.meter-fill{height:100%;border-radius:4px;background:var(--bot-color);box-shadow:0 0 8px var(--bot-color)}
+.roster-meter.drive .meter-fill{background:#70bfff;box-shadow:0 0 7px #70bfff}
+.roster-card.eliminated{opacity:.47;border-left-color:#697c9e}
+.arena-feed{margin:12px 0 0;border-top:1px solid #304364;padding-top:10px}
+.arena-feed header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.match-feed{display:grid;gap:3px;max-height:112px;overflow:auto}
+.feed-empty{margin:4px 0;color:#a1adca;font-size:12px}
+.feed-row{display:flex;align-items:center;gap:9px;padding:3px 5px;background:#0a1129;border-radius:4px;font-size:11px;color:#d6e6ff}
+.feed-row time{font:10px ui-monospace,monospace;color:#8097bd}
+.feed-row.destroy{color:#ffc38b;border-left:2px solid #fa9761}
+@media(max-width:880px){.arena-first .arena-layout{grid-template-columns:minmax(0,1fr);gap:9px}.arena-first .arena-primary{padding:8px}.arena-first .mass-kpis>div{min-width:52px;padding:3px 6px}.arena-legend{gap:9px;padding:6px 0 2px;font-size:9px}.arena-first .mass-rank{max-height:unset;grid-template-columns:repeat(2,minmax(0,1fr))}.roster-card{padding:6px}.roster-top strong{font-size:12px}.roster-score{font-size:9px}.roster-meters{gap:5px}.arena-first .arena-standings{padding:10px}.arena-first .standings-head h2{font-size:18px}.arena-first .compact-head h1{font-size:19px}}
+@media(max-width:360px){.arena-first .mass-rank{grid-template-columns:1fr}}
+.unlimited-badge{display:inline-block;margin-left:8px;border:1px solid #68c2ff65;border-radius:4px;padding:1px 5px;font:700 9px ui-monospace,monospace;color:#9bd6ff;letter-spacing:.04em;white-space:nowrap}

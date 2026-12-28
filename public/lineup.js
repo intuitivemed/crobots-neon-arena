@@ -7,9 +7,11 @@ export function normalizeCount(value,min=0,max=MAX_MATCH_ROBOTS){
  const n=Number(value);
  return Number.isFinite(n)?Math.max(min,Math.min(max,Math.floor(n))):min;
 }
-export function presetLineup(total=PRESETS.length){
+// Retired presets are still selectable, but not included in a default or balanced match.
+export const DEFAULT_STARTERS=PRESETS.map((r,i)=>r.name==='SharpShooter'?null:i).filter(i=>i!==null);
+export function presetLineup(total=DEFAULT_STARTERS.length){
  const n=normalizeCount(total,2);
- return PRESETS.map((r,i)=>({...r,kind:'Preset',key:'preset-'+i,qty:Math.floor(n/PRESETS.length)+(i<n%PRESETS.length?1:0)}));
+ return PRESETS.map((r,i)=>{const slot=DEFAULT_STARTERS.indexOf(i);return {...r,kind:slot<0?'Optional preset':'Preset',key:'preset-'+i,qty:slot<0?0:Math.floor(n/DEFAULT_STARTERS.length)+(slot<n%DEFAULT_STARTERS.length?1:0)};});
 }
 export function addPreset(rows,index,quantity){
  if(!Number.isInteger(index)||!PRESETS[index])throw Error('Choose a preset.');
