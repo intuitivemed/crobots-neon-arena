@@ -12,15 +12,15 @@ test('previous unmodified Phantom preset upgrades but custom user code is preser
  assert.ok(compile(PRESETS[2].code).length>0);
 });
 
-test('Phantom requests less drive when virtual board echoes are far away',async()=>{
+test('Phantom requests full drive regardless of virtual board echo distance',async()=>{
  const {newMatch,step}=await import('../public/engine.js');
  const idle={name:'Idle board token',code:'int main(){while(1){0;}}'};
- for(const [distance,expected] of [[30,100],[60,50],[90,33]]){
+ for(const [distance,expected] of [[30,100],[60,100],[90,100]]){
   const m=newMatch([PRESETS[2],idle],42);Object.assign(m.bots[0],{x:5,y:50});Object.assign(m.bots[1],{x:5+distance,y:50});
   for(let t=0;t<20&&!m.bots[0].throttle;t++)step(m);
   assert.equal(m.bots[0].throttle,expected);
  }
  const m=newMatch([PRESETS[2],idle],42);Object.assign(m.bots[0],{x:3,y:3});Object.assign(m.bots[1],{x:97,y:97});
  for(let t=0;t<20;t++)step(m);
- assert.equal(m.bots[0].throttle,0);assert.equal(m.bots[0].fuel,100);
+ assert.equal(m.bots[0].throttle,100);assert.equal(m.bots[0].fuel,100);
 });

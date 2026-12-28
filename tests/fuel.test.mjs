@@ -16,3 +16,12 @@ test('legacy fuel observation always reports full reserve',()=>{
  for(let i=0;i<120;i++)step(m);
  assert.equal(m.bots[0].effectiveThrottle,100);assert.equal(SPEC_VERSION,'neon-1.4');
 });
+test('all seven default game programs request full drive after initialization',async()=>{
+ const {PRESETS}=await import('../public/engine.js');
+ for(const p of PRESETS){
+  const m=newMatch([p,noop],42);
+  for(let i=0;i<8&&!m.over;i++)step(m);
+  assert.equal(m.bots[0].throttle,100,p.name);
+  for(let i=0;i<100&&!m.over;i++){step(m);if(m.bots[0].alive)assert.equal(m.bots[0].effectiveThrottle,100,p.name);}
+ }
+});

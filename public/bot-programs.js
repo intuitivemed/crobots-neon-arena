@@ -1,5 +1,5 @@
 // Stock fictional game programs and exact legacy preset migrations. No DOM or rendering dependencies.
-export const PRESETS=[
+const PREVIOUS_THROTTLE_PRESETS=[
 { name:"SHARK", code:"// SHARK — fictional Neon League game piece, narrow board scans and finite drive fuel.\nint main() {\n int d=0; int r=0; int a=0; int power=10;\n while(1) {\n  r=scan(d,18);\n  if(r>0){\n   // Refine the virtual game echo within its board sector.\n   a=d-12; r=scan(a,6);\n   if(r==0){a=d;r=scan(a,6);}\n   if(r==0){a=d+12;r=scan(a,6);}\n   if(r>0){\n    int q=0; int b=a-3;\n    q=scan(b,3);if(q==0){b=a+3;q=scan(b,3);}if(q>0){a=b;r=q;}\n    d=(a+360)%360;\n    // A distant game echo requests faster drive; nearby echoes conserve fuel.\n    power=10+r*12/10;\n    if(power>100)power=100;\n    drive(d,power);\n    if(!forecast_pulse()) cannon(d,r);\n   }else{drive(d,10);d=(d+36)%360;}\n  }else{\n   drive(d,10);\n   d=(d+36)%360;\n  }\n }\n}"},
 { name:"SharpShooter", code:`// SharpShooter: narrow scans plus a virtual board prediction.
 int main() {
@@ -112,6 +112,16 @@ cannon((b*10+5-10*e+u+5)/10,(hr+50)/100);
 { name:"Pinwheel", code:"// PINWHEEL: a virtual Neon League game piece. Reuses the existing game preset, with a looping board-motion pattern.\nint main() {\n  int d = 0;\n  int r = 0;\n  int a = 0; int i = 0; int h=0;\n  while (1) {\n    d = (d + 24) % 360;\n    r = scan(d, 24);\n    if (r > 0) {\n      // Confirm the game echo with a narrower sector.\n      r = 0;\n      a = d - 24;\n      while (a <= d + 24 && r == 0) {\n        r = scan(a, 6);\n        if (r > 0) {\n          // Predict a future cell using successive game echoes.\n          if (!forecast_pulse()) cannon(a, r);\n        } else {\n          a = a + 12;\n        }\n      }\n    }\n    if(i%16==0){h=(h+90)%360;drive(h,100);} i=i+1;\n  }\n}"},
 { name:"Cornerman", code:"// CORNERMAN — fictional Neon League game piece. Corner loop and inward board scan.\nint main() {\n  int d = 0;\n  int r = 0;\n  int a = 0; int tx=12; int ty=12; int cx=12; int cy=12; int phase=0; int laps=0; int x=0; int y=0; int h=0; int arrived=0; if(loc_x()>50)tx=88; if(loc_y()>50)ty=88; cx=tx;cy=ty; d=45+90*(tx>50)+(ty>50)*(270-180*(tx>50));\n  while (1) {\n    x=loc_x();y=loc_y();\n if(abs(x-tx)<=2 && abs(y-ty)<=2){\n   if(!arrived){arrived=1;phase=0;}\n   else{phase=(phase+1)%8;if(phase==0)laps=laps+1;}\n   tx=cx;ty=cy;\n   if(phase==0){tx=cx+6;}\n   if(phase==1){tx=cx+4;ty=cy+4;}\n   if(phase==2){ty=cy+6;}\n   if(phase==3){tx=cx-4;ty=cy+4;}\n   if(phase==4){tx=cx-6;}\n   if(phase==5){tx=cx-4;ty=cy-4;}\n   if(phase==6){ty=cy-6;}\n   if(phase==7){tx=cx+4;ty=cy-4;}\n }\n {\n  if(abs(x-tx)<=2){h=90+180*(y>ty);}\n  else if(abs(y-ty)<=2){h=180*(x>tx);}\n  else{h=45+90*(x>tx)+(y>ty)*(270-180*(x>tx));}\n  drive(h,50-(50-100)*arrived);\n }\n \n    r = scan(d, 45);\n    if (r > 0) {\n      // Confirm the game echo with a narrower sector.\n      r = 0;\n      a = d - 45;\n      while (a <= d + 45 && r == 0) {\n        r = scan(a, 6);\n        if (r > 0) {\n          // Predict a future cell using successive game echoes.\n          if (!forecast_pulse()) cannon(a, r);\n        } else {\n          a = a + 12;\n        }\n      }\n    }\n\n  }\n}"}
 ];
+// The current seven stock game programs use full drive. Retain the former exact
+// sources for migration; customized programs retain their own requested throttle.
+export const PRESETS=PREVIOUS_THROTTLE_PRESETS.map(p=>{
+ let code=p.code;
+ if(p.name==='SHARK')code=code.replace('narrow board scans and finite drive fuel.','narrow board scans and full drive.').replace('A distant game echo requests faster drive; nearby echoes conserve fuel.','The inherited distance-power value is retained for compatibility; full drive is requested.').replaceAll('drive(d,power);','drive(d,100);').replaceAll('drive(d,10);','drive(d,100);');
+ if(p.name==='PHANTOM')code=code.replace('with finite drive fuel.','with full drive.').replace('Virtual game fuel: full drive at 30 board units or closer, slower farther away.','The inherited distance-power value is retained; full drive is requested.').replace('drive(m,power);','drive(m,100);');
+ if(p.name==='PERIZOOM')code=code.replace('50% cruising drive for finite game fuel.','100% cruising drive.').replace('drive((leg + 3) * 90, 50);','drive((leg + 3) * 90, 100);');
+ if(p.name==='Cornerman')code=code.replace('drive(h,50-(50-100)*arrived);','drive(h,100);');
+ return {...p,code};
+});
 // Preserve customized saved programs; migrate only the unmodified original preset.
 const LEGACY_SHARK_FUEL_CODE = "// SHARK — fictional Neon League game piece, finite drive fuel.\nint main() {\n int d=0; int r=0; int a=0; int power=10;\n while(1) {\n  r=scan(d,18);\n  if(r>0){\n   // Refine the virtual game echo within its board sector.\n   a=d-12; r=scan(a,6);\n   if(r==0){a=d;r=scan(a,6);}\n   if(r==0){a=d+12;r=scan(a,6);}\n   if(r>0){\n    d=(a+360)%360;\n    // A distant game echo requests faster drive; nearby echoes conserve fuel.\n    power=10+r*12/10;\n    if(power>100)power=100;\n    drive(d,power);\n    cannon(d,r);\n   }else{drive(d,10);d=(d+36)%360;}\n  }else{\n   drive(d,10);\n   d=(d+36)%360;\n  }\n }\n}";
 const LEGACY_SHARK_CODE = "// SHARK: pursuit robot in the fictional arena.\nint main() {\n  int d = 0;\n  int r = 0;\n  while (1) {\n    r = scan(d, 18);\n    if (r > 0) {\n      drive(d, 60);\n      cannon(d, r);\n    } else {\n      drive(d, 20);\n      d = (d + 18) % 360;\n    }\n  }\n}";
@@ -520,6 +530,7 @@ int main() {
 }`;
 export function upgradeRoster(entries){
  return entries.map((e,i)=>{
+  if(PREVIOUS_THROTTLE_PRESETS[i] && e.name===PREVIOUS_THROTTLE_PRESETS[i].name && e.code===PREVIOUS_THROTTLE_PRESETS[i].code)return {...PRESETS[i]};
   if(i===0 && e.name==='SHARK' && (e.code===LEGACY_SHARK_CODE || e.code===LEGACY_SHARK_FUEL_CODE))return {...PRESETS[0]};
   if(i===0 && e.name==='VECTOR'){
    if(e.code===LEGACY_VECTOR_CODE || e.code===LEGACY_SHARK_CODE.replace('// SHARK:', '// VECTOR:'))return {...PRESETS[0]};

@@ -12,5 +12,5 @@ test('old stock Perizoom upgrades while custom code is untouched',()=>{
 test('Perizoom uses the selected game cruising throttle',()=>{
  const idle={name:'Idle board token',code:'int main(){while(1){0;}}'};
  const m=newMatch([PRESETS[3],idle],42);
- step(m);assert.equal(m.bots[0].throttle,50);assert.equal(m.bots[0].effectiveThrottle,50);assert.equal(m.bots[0].fuel,100);
+ step(m);assert.equal(m.bots[0].throttle,100);assert.equal(m.bots[0].effectiveThrottle,100);assert.equal(m.bots[0].fuel,100);
 });

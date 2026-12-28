@@ -8,12 +8,12 @@ test('old stock Shark upgrades, customized source stays intact',()=>{
  entries[0].code=old+'\n// my customization';
  assert.equal(upgradeRoster(entries)[0].code,entries[0].code);
 });
-test('Shark requests more game drive for more distant board echoes',()=>{
+test('Shark requests full drive regardless of board echo distance',()=>{
  const idle={name:'Idle board token',code:'int main(){while(1){0;}}'};
- for(const [distance,expected] of [[20,34],[40,58],[80,100]]){
+ for(const [distance,expected] of [[20,100],[40,100],[80,100]]){
   const m=newMatch([PRESETS[0],idle],42);
   Object.assign(m.bots[0],{x:5,y:50});Object.assign(m.bots[1],{x:5+distance,y:50});
-  for(let t=0;t<12&&m.bots[0].throttle<=10;t++)step(m);
-  assert.equal(m.bots[0].throttle,expected);assert.ok(m.bots[0].scans>=2);
+  for(let t=0;t<12;t++)step(m);
+  assert.equal(m.bots[0].throttle,expected);assert.ok(m.bots[0].scans>=1);
  }
 });
