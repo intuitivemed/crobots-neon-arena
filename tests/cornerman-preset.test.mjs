@@ -13,3 +13,14 @@ test('Cornerman approaches a corner and follows a full-speed local game loop',()
  const b=m.bots[0];assert.equal(b.vm.vars.arrived,1);assert.equal(b.throttle,100);
  assert.ok(b.x>=3&&b.x<=22&&b.y>=3&&b.y<=22);
 });
+test('Cornerman searches two overlapping virtual board sectors in order; exact legacy copy migrates',()=>{
+ const code=PRESETS[6].code;
+ assert.match(code,/sector=d-20;\s*r=scan\(sector,25\);\s*if\(r==0\)\{sector=d\+20;r=scan\(sector,25\);\}/);
+ assert.match(code,/a = sector - 25;/);
+ assert.match(code,/a <= sector \+ 25 && r == 0/);
+ const old=code.replace('int a = 0; int sector=0; int tx=12;','int a = 0; int tx=12;').replace('// Two overlapping 50-degree sectors cover the fictional corner quadrant.\n    sector=d-20;\n    r=scan(sector,25);\n    if(r==0){sector=d+20;r=scan(sector,25);}','r = scan(d, 45);').replace('a = sector - 25;','a = d - 45;').replace('a <= sector + 25 && r == 0','a <= d + 45 && r == 0');
+ const legacy={name:PRESETS[6].name,code:old};
+ assert.deepEqual(upgradeRoster([...PRESETS.slice(0,6),legacy])[6],PRESETS[6]);
+ const custom={...legacy,code:old+'\n// player customization'};
+ assert.deepEqual(upgradeRoster([...PRESETS.slice(0,6),custom])[6],custom);
+});

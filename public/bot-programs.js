@@ -119,7 +119,11 @@ export const PRESETS=PREVIOUS_THROTTLE_PRESETS.map(p=>{
  if(p.name==='SHARK')code=code.replace('narrow board scans and finite drive fuel.','narrow board scans and full drive.').replace('A distant game echo requests faster drive; nearby echoes conserve fuel.','The inherited distance-power value is retained for compatibility; full drive is requested.').replaceAll('drive(d,power);','drive(d,100);').replaceAll('drive(d,10);','drive(d,100);');
  if(p.name==='PHANTOM')code=code.replace('with finite drive fuel.','with full drive.').replace('Virtual game fuel: full drive at 30 board units or closer, slower farther away.','The inherited distance-power value is retained; full drive is requested.').replace('drive(m,power);','drive(m,100);');
  if(p.name==='PERIZOOM')code=code.replace('50% cruising drive for finite game fuel.','100% cruising drive.').replace('drive((leg + 3) * 90, 50);','drive((leg + 3) * 90, 100);');
- if(p.name==='Cornerman')code=code.replace('drive(h,50-(50-100)*arrived);','drive(h,100);');
+ if(p.name==='Cornerman')code=code.replace('drive(h,50-(50-100)*arrived);','drive(h,100);')
+   .replace('int a = 0; int tx=12;', 'int a = 0; int sector=0; int tx=12;')
+   .replace('r = scan(d, 45);', '// Two overlapping 50-degree sectors cover the fictional corner quadrant.\n    sector=d-20;\n    r=scan(sector,25);\n    if(r==0){sector=d+20;r=scan(sector,25);}')
+   .replace('a = d - 45;', 'a = sector - 25;')
+   .replace('a <= d + 45 && r == 0','a <= sector + 25 && r == 0');
  return {...p,code};
 });
 // Preserve customized saved programs; migrate only the unmodified original preset.
@@ -528,8 +532,10 @@ int main() {
     }
   }
 }`;
+const PREVIOUS_FULL_DRIVE_CORNERMAN_CODE=PREVIOUS_THROTTLE_PRESETS[6].code.replace('drive(h,50-(50-100)*arrived);','drive(h,100);');
 export function upgradeRoster(entries){
  return entries.map((e,i)=>{
+  if(i===6 && e.name==='Cornerman' && e.code===PREVIOUS_FULL_DRIVE_CORNERMAN_CODE)return {...PRESETS[6]};
   if(PREVIOUS_THROTTLE_PRESETS[i] && e.name===PREVIOUS_THROTTLE_PRESETS[i].name && e.code===PREVIOUS_THROTTLE_PRESETS[i].code)return {...PRESETS[i]};
   if(i===0 && e.name==='SHARK' && (e.code===LEGACY_SHARK_CODE || e.code===LEGACY_SHARK_FUEL_CODE))return {...PRESETS[0]};
   if(i===0 && e.name==='VECTOR'){
