@@ -1,4 +1,5 @@
 import {drawHoverIcon} from './rocket-visuals.js';
+import {drawDamageSmoke,drawDamageWear,drawHitSparks,drawArcadeBurst} from './damage-visuals.js';
 import {placeLabels} from './arena-labels.js';
 import {createArenaSound} from './arena-sound.js';
 import {compile,MAX_MATCH_ROBOTS,SPEC_VERSION} from './simulation.js';
@@ -50,16 +51,21 @@ function drawMap(){
  if(!state)return;
  const large=$('bigModels').checked,n=state.total,uiScale=Math.max(1,w/(canvas.clientWidth||w)),size=(n<=32?34*Math.min(1.35,uiScale):n<=100?19:n<=250?11:6)*(large?1:.62)*mapZoom,r=Math.max(2,Math.min(76,size));
  if($('showScans').checked){ctx.save();ctx.beginPath();ctx.rect(bx,by,side,side);ctx.clip();for(const [x,y,hp,id,a,turret,angle,width,flash] of state.positions){if(!hp||!flash||(n>32&&follow!==id))continue;const u=px(x),v=py(y),radius=47*scale,start=(angle-width)*Math.PI/180,end=(angle+width)*Math.PI/180;const color=hue(entries[id].group);ctx.fillStyle=color;ctx.globalAlpha=.12;ctx.beginPath();ctx.moveTo(u,v);ctx.arc(u,v,radius,start,end);ctx.closePath();ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();}ctx.restore()}
- // The rings display actual recorded arcade impact events; no state or rules change.
- for(const [x,y,tick] of state.impacts||[]){const age=Math.max(0,state.tick-tick);ctx.save();ctx.globalAlpha=Math.max(0,1-age/7);ctx.strokeStyle='#ffb971';ctx.shadowColor='#ff8136';ctx.shadowBlur=12;ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(x),py(y),(2+age*.85)*scale,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ // Effects display recorded arcade impacts only; keep the expensive detail bounded in large matches.
+ const impacts=state.impacts||[],burstDetail=n<=32&&impacts.length<=40;
+ ctx.save();ctx.beginPath();ctx.rect(bx,by,side,side);ctx.clip();
+ for(const [x,y,tick] of impacts){const age=state.tick-tick;if(age>=7)continue;drawArcadeBurst(ctx,px(x),py(y),age,scale,(x*31+y*53+tick*17)|0,burstDetail);}
+ ctx.restore();
  const labels=[];
  for(const [x,y,hp,id,a,turret,scanAngle,scanWidth,scanFlash,fireFlash,hitFlash,velocity,throttle] of state.positions){
   if(hp<=0)continue;const u=px(x),v=py(y),color=hue(entries[id].group);if(u<-r*4||v<-r*4||u>w+r*4||v>h+r*4)continue;
+  const damageDetail=n<=32||follow===id;
+  drawDamageSmoke(ctx,u,v,r,hp,a,state.tick,id,damageDetail);
   ctx.save();ctx.translate(u,v);ctx.rotate(a*Math.PI/180);ctx.globalAlpha=.7+.3*hp/100;
-  if(n<=32){ctx.shadowColor=color;ctx.shadowBlur=8;}drawHoverIcon(ctx,r,color,throttle,true,hitFlash>0,r>=8);ctx.restore();if(r<8)continue;
+  if(n<=32){ctx.shadowColor=color;ctx.shadowBlur=8;}drawHoverIcon(ctx,r,color,throttle,true,hitFlash>0,r>=8);if(damageDetail)drawDamageWear(ctx,r,hp,id,state.tick);ctx.restore();if(r<8)continue;
   ctx.save();ctx.translate(u,v);ctx.rotate(turret*Math.PI/180);ctx.fillStyle='#222e49';ctx.beginPath();ctx.arc(0,0,r*.47,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a6b8d8';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=color;ctx.fillRect(0,-r*.13,r*1.48,r*.26);ctx.fillStyle='#d0e5f7';ctx.fillRect(r*1.28,-r*.22,r*.3,r*.44);
   if(fireFlash>0){ctx.fillStyle='#fff6b5';ctx.shadowColor='#ffd45f';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(r*1.72,0,r*.25,0,Math.PI*2);ctx.fill()}ctx.restore();
-  if(hitFlash>0&&n<=32){ctx.save();ctx.strokeStyle='#ff925c';ctx.globalAlpha=Math.min(1,hitFlash/7);ctx.lineWidth=3;ctx.beginPath();ctx.arc(u,v,r*1.56,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  drawHitSparks(ctx,u,v,r,hitFlash,id,damageDetail);
   if(n<=32||r>=23||follow===id){ctx.fillStyle='#080f20';ctx.fillRect(u-r,v+r*1.15,r*2,4*uiScale);ctx.fillStyle=hp<=30?'#ff866d':color;ctx.fillRect(u-r,v+r*1.15,r*2*hp/100,4*uiScale)}
   if($('showNames').checked&&(n<=32||follow===id)){const font=Math.max(14,11*uiScale);ctx.font='700 '+font+'px system-ui';const name=entries[id].name;labels.push({id,name,color,body:{left:u-r*1.7,right:u+r*1.7,top:v-r*1.35,bottom:v+r*1.6},w:Math.min(240,ctx.measureText(name).width+14*uiScale),h:font+7*uiScale,font});}
  }
@@ -108,3 +114,4 @@ $('massRate').onchange=()=>{if(Number($('massRate').value)!==1)sound.setRunning(
 $('massExport').onclick=()=>worker?.postMessage({type:'result'});
 populateOptions($('presetChoice'),BOT_CATALOG.map((p,index)=>[String(index),p.name==='SharpShooter'?'SharpShooter (optional)':p.name]));
 renderLineup();entries=expandLineup(lineup);chooseSeed();launch();
+
