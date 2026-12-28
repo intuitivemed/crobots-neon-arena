@@ -116,7 +116,7 @@
 .meter-label strong{color:#e8f3ff;font-weight:700}
 .meter-track{height:5px;border-radius:4px;background:#2b3853;overflow:hidden}
 .meter-fill{height:100%;border-radius:4px;background:var(--bot-color);box-shadow:0 0 8px var(--bot-color)}
-.roster-meter.fuel .meter-fill{background:#70bfff;box-shadow:0 0 7px #70bfff}
+.roster-meter.drive .meter-fill{background:#70bfff;box-shadow:0 0 7px #70bfff}
 .roster-card.eliminated{opacity:.47;border-left-color:#697c9e}
 .arena-feed{margin:12px 0 0;border-top:1px solid #304364;padding-top:10px}
 .arena-feed header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
@@ -127,3 +127,4 @@
 .feed-row.destroy{color:#ffc38b;border-left:2px solid #fa9761}
 @media(max-width:880px){.arena-first .arena-layout{grid-template-columns:minmax(0,1fr);gap:9px}.arena-first .arena-primary{padding:8px}.arena-first .mass-kpis>div{min-width:52px;padding:3px 6px}.arena-legend{gap:9px;padding:6px 0 2px;font-size:9px}.arena-first .mass-rank{max-height:unset;grid-template-columns:repeat(2,minmax(0,1fr))}.roster-card{padding:6px}.roster-top strong{font-size:12px}.roster-score{font-size:9px}.roster-meters{gap:5px}.arena-first .arena-standings{padding:10px}.arena-first .standings-head h2{font-size:18px}.arena-first .compact-head h1{font-size:19px}}
 @media(max-width:360px){.arena-first .mass-rank{grid-template-columns:1fr}}
+.unlimited-badge{display:inline-block;margin-left:8px;border:1px solid #68c2ff65;border-radius:4px;padding:1px 5px;font:700 9px ui-monospace,monospace;color:#9bd6ff;letter-spacing:.04em;white-space:nowrap}

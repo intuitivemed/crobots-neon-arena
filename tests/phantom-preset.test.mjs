@@ -12,7 +12,7 @@ test('previous unmodified Phantom preset upgrades but custom user code is preser
  assert.ok(compile(PRESETS[2].code).length>0);
 });
 
-test('Phantom conserves its finite game fuel when virtual board echoes are far away',async()=>{
+test('Phantom requests less drive when virtual board echoes are far away',async()=>{
  const {newMatch,step}=await import('../public/engine.js');
  const idle={name:'Idle board token',code:'int main(){while(1){0;}}'};
  for(const [distance,expected] of [[30,100],[60,50],[90,33]]){

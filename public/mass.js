@@ -78,7 +78,7 @@ function drawBroadcast(s){
   const card=document.createElement('div');card.className='roster-card'+(b.health?'':' eliminated');card.style.setProperty('--bot-color',hue(entries[b.i].group));card.dataset.bot=String(b.i);
   const top=document.createElement('div');top.className='roster-top';const name=document.createElement('strong');name.textContent=b.name;const score=document.createElement('span');score.className='roster-score';score.textContent=b.health?'SCORE '+b.score:'OUT · '+b.score;top.append(name,score);
   const meters=document.createElement('div');meters.className='roster-meters';
-  for(const [label,value,kind] of [['HP',b.health,'hp'],['FUEL',Math.floor(b.fuel+1e-9),'fuel']]){
+  for(const [label,value,kind] of [['HP',b.health,'hp'],['DRIVE',Math.round(b.drive||0),'drive']]){
    const meter=document.createElement('div');meter.className='roster-meter '+kind;const line=document.createElement('div');line.className='meter-label';const caption=document.createElement('span');caption.textContent=label;const num=document.createElement('strong');num.textContent=value+'%';line.append(caption,num);
    const track=document.createElement('div');track.className='meter-track';const bar=document.createElement('div');bar.className='meter-fill';bar.style.width=Math.max(0,Math.min(100,value))+'%';track.append(bar);meter.append(line,track);meters.append(meter);
   }

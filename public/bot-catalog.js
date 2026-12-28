@@ -2,9 +2,9 @@
 import {PRESETS,upgradeRoster} from './bot-programs.js';
 export {PRESETS,upgradeRoster};
 const profilesByName={
- 'SHARK':{color:'#55efdf',title:'The Hunter',description:'Searches for virtual board echoes, checks a narrower sector and uses the existing game prediction option; approaches distant pieces faster and conserves fuel nearby.',speed:'10% searching · distance-based pursuit'},
+ 'SHARK':{color:'#55efdf',title:'The Hunter',description:'Searches for virtual board echoes, checks a narrower sector and uses the existing game prediction option; approaches distant pieces faster and slows down nearby.',speed:'10% searching · distance-based pursuit'},
  'SharpShooter':{color:'#ff985a',title:'The Marksman',description:'Uses a broad game scan, followed by a narrower check. Two recent observations can produce a predicted board position; otherwise it uses the original game action.',speed:'100% throttle'},
- 'PHANTOM':{color:'#bc93ff',title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Saves finite game fuel by requesting less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
+ 'PHANTOM':{color:'#bc93ff',title:'The Evader',description:'Keeps track of recent virtual board echoes and refines them with smaller sectors. Periodically checks the full board and uses short edge-avoidance checks. Requests less drive when opponents are farther away.',speed:'Distance-based throttle · 0–100%'},
  'PERIZOOM':{color:'#f1d35f',title:'The Perimeter Runner',description:'Circles the fictional arena at a steady 50% cruise with a tighter five-unit turn margin. Observes only the inward game-board quadrant in corners and half-board along sides.',speed:'50% cruising throttle'},
  'Metronome':{color:'#8ee77c',title:'The Metronome',description:'User-contributed virtual arena program with a fixed-beat design. Original source and timing fillers are preserved.',speed:'100% throttle'},
  'Pinwheel':{color:'#ef74c9',title:'The Pinwheel',description:'A virtual board-game challenger with a distinctive looping movement pattern.',speed:'Dynamic throttle'},
