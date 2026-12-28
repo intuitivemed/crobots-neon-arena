@@ -2,20 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CROBOTS / Neon League Arena</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./mass.css"></head>
 <body class="arena-first">
 <header class="top arena-topbar">
- <div class="brand"><span class="brand-icon">◈</span><div><strong>CROBOTS<span class="accent"> / </span>NEON LEAGUE</strong><small>FREE-FOR-ALL ARENA</small></div></div>
+ <div class="brand"><span class="brand-icon">◈</span><div><strong>CROBOTS<span class="accent"> / </span>NEON LEAGUE</strong><small>NEON ESPORTS · LIVE ARENA</small></div></div>
  <button id="openSettings" class="secondary settings-button" aria-controls="settingsScreen" aria-expanded="false">⚙ Settings</button>
 </header>
 <main class="arena-shell">
  <section id="arenaScreen" aria-label="Game arena">
   <div class="arena-layout">
     <section class="mass-board arena-primary">
-      <div class="mass-head compact-head"><div><span class="eyebrow">FREE FOR ALL</span><h1 id="massState">READY</h1><span class="seed-label" id="matchSeedLabel">Seed —</span></div><div class="mass-kpis"><div><small>ALIVE</small><strong id="living">—</strong></div><div><small>TICK</small><strong id="massTick">0</strong></div></div></div>
+      <div class="mass-head compact-head"><div><span class="eyebrow"><span class="broadcast-dot"></span> NEON LEAGUE / FREE FOR ALL</span><h1 id="massState">READY</h1><span class="seed-label" id="matchSeedLabel">Seed —</span></div><div class="mass-kpis"><div><small>ALIVE</small><strong id="living">—</strong></div><div><small>TICK</small><strong id="massTick">0</strong></div></div></div>
       <div class="arena-transport"><button id="massPlay" class="primary" disabled>▶ Start</button><button id="massStep" class="secondary" disabled>Step</button><button id="massReset" class="secondary" disabled>New match</button><label class="arena-speed"><span>Speed</span><select id="massRate" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option value="0">Fast</option></select></label></div>
       <div id="arenaNotice" role="status" class="workspace-note" hidden></div>
       <div id="massViewport" class="mass-viewport"><canvas id="massCanvas" width="900" height="900" aria-label="Overhead view of the fictional game board"></canvas></div>
-      <div class="arena-viewbar"><p id="viewStatus" class="workspace-note">Overhead · drag to pan · zoom with + and −</p><div class="view-buttons"><button id="viewZoomOut" class="secondary" aria-label="Zoom out">−</button><button id="viewZoomIn" class="secondary" aria-label="Zoom in">+</button><button id="viewFit" class="secondary">Fit</button><button id="massSound" class="secondary" aria-pressed="true">♫ Sound on</button></div></div>
+      <div class="arena-legend"><span><i class="legend-scan"></i> SCAN</span><span><i class="legend-projectile"></i> PULSE</span><span><i class="legend-hit"></i> IMPACT</span><span><i class="legend-drive"></i> DRIVE</span></div><div class="arena-viewbar"><p id="viewStatus" class="workspace-note">Overhead · drag to pan · zoom with + and −</p><div class="view-buttons"><button id="viewZoomOut" class="secondary" aria-label="Zoom out">−</button><button id="viewZoomIn" class="secondary" aria-label="Zoom in">+</button><button id="viewFit" class="secondary">Fit</button><button id="massSound" class="secondary" aria-pressed="true">♫ Sound on</button></div></div>
     </section>
-    <aside class="arena-standings"><div class="standings-head"><h2>Standings</h2><small id="rankStatus"></small></div><div id="massRank" class="mass-rank"></div><div class="standings-actions"><button id="massExport" disabled class="secondary">Export results + code</button><small>Engine <span id="tickMs">—</span> ms/tick</small></div></aside>
+    <aside class="arena-standings"><div class="standings-head"><div><span class="eyebrow">LIVE ROSTER</span><h2>Standings</h2></div><small id="rankStatus"></small></div><div id="massRank" class="mass-rank"></div><section class="arena-feed" aria-label="Match events"><header><span class="eyebrow">MATCH FEED</span><span class="feed-dot"></span></header><div id="matchFeed" class="match-feed"><p class="feed-empty">Waiting for first match event.</p></div></section><div class="standings-actions"><button id="massExport" disabled class="secondary">Export results + code</button><small>Engine <span id="tickMs">—</span> ms/tick</small></div></aside>
   </div>
  </section>
  <section id="settingsScreen" class="settings-screen" aria-label="Arena settings" hidden>
