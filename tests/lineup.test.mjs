@@ -21,7 +21,7 @@ test('mass page controls build an eight-robot duplicate lineup',async()=>{
  globalThis.Worker=class{postMessage(data){messages.push(data)}terminate(){}};
  const el=id=>document.getElementById(id);
  el('massSeed').value='42';el('randomSeed').checked=true;el('settingsScreen').hidden=true;el('quickSize').value='17';
- await import('../public/mass.js');assert.equal(messages[0].type,'init');assert.equal(messages[0].entries.length,7);assert.equal(messages[0].entries[4].name,"Metronome");assert.equal(messages[0].entries[5].name,"Pinwheel");assert.equal(messages[0].entries[6].name,"Cornerman");
+ await import('../public/mass.js');assert.equal(messages[0].type,'init');assert.equal(messages[0].entries.length,6);assert.equal(messages[0].entries[3].name,"Metronome");assert.equal(messages[0].entries[4].name,"Pinwheel");assert.equal(messages[0].entries[5].name,"Cornerman");assert.ok(!messages[0].entries.some(e=>e.name==="SharpShooter"));
  const firstSeed=messages[0].seed;assert.ok(firstSeed>=1&&firstSeed<=9999999);
  el('massReset').onclick();assert.notEqual(messages.at(-1).seed,firstSeed);
  el('openSettings').onclick();assert.equal(el('settingsScreen').hidden,false);assert.equal(el('arenaScreen').hidden,true);
@@ -33,4 +33,13 @@ test('mass page controls build an eight-robot duplicate lineup',async()=>{
  assert.match(el('total').textContent,/8 robots/);assert.equal(el('setup').disabled,false);
  el('setup').onclick();const init=messages.at(-1);assert.equal(init.type,'init');assert.equal(init.entries.length,8);assert.equal(init.seed,314159);assert.equal(el('settingsScreen').hidden,true);assert.equal(el('arenaScreen').hidden,false);assert.equal(init.entries.filter(x=>x.code===PRESETS[0].code).length,5);
  delete globalThis.document;delete globalThis.Worker;delete globalThis.innerWidth;
+});
+
+test('main arena has six active defaults and optional SharpShooter remains selectable',()=>{
+ const rows=presetLineup();assert.equal(countRobots(rows),6);
+ assert.equal(rows.find(r=>r.name==='SharpShooter').qty,0);
+ assert.ok(!expandLineup(rows).some(r=>r.name==='SharpShooter'));
+ assert.equal(presetLineup(17).find(r=>r.name==='SharpShooter').qty,0);
+ addPreset(rows,1,1);assert.equal(countRobots(rows),7);
+ assert.ok(expandLineup(rows).some(r=>r.name==='SharpShooter'));
 });

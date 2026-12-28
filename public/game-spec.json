@@ -209,6 +209,18 @@
     "rendering": "Overhead canvas, worker-based simulation; timing never changes VM budget",
     "resultsFormat": "neon-mass-results-v1",
     "privateSavedProgramLimit": 24,
-    "copiesAreIndependent": true
+    "copiesAreIndependent": true,
+    "defaultRosterSize": 6,
+    "defaultStarters": [
+      "SHARK",
+      "PHANTOM",
+      "PERIZOOM",
+      "Metronome",
+      "Pinwheel",
+      "Cornerman"
+    ],
+    "optionalLegacyPresets": [
+      "SharpShooter"
+    ]
   }
 }

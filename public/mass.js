@@ -14,7 +14,7 @@ const sound=createArenaSound();let soundOn=true,follow=null;
 function updateTotal(){const n=countRobots(lineup);$('total').textContent=`${n.toLocaleString()} robots / ${MAX_MATCH_ROBOTS.toLocaleString()} max`;$('setup').disabled=n<2||n>MAX_MATCH_ROBOTS;return n;}
 function renderLineup(){const host=$('lineup');host.replaceChildren();lineup.forEach((r,i)=>{const row=document.createElement('div');row.className='mass-row';const title=document.createElement('strong');title.textContent=r.name;const tag=document.createElement('small');tag.textContent=r.kind;title.append(tag);let qty=document.createElement('input');qty.type='number';qty.min=0;qty.max=MAX_MATCH_ROBOTS;qty.value=r.qty;qty.setAttribute('aria-label',r.name+' number of copies');qty.inputMode='numeric';qty.step=1;qty.oninput=()=>{r.qty=normalizeCount(qty.value);updateTotal()};qty.onchange=()=>{qty.value=r.qty;};const del=document.createElement('button');del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Remove '+r.name);del.onclick=()=>{lineup.splice(i,1);renderLineup()};row.append(title,qty,del);host.append(row);});updateTotal()}
 function add(r,kind,render=true){if(lineup.length>=MAX_MATCH_ROBOTS)throw Error('Lineup has 1,000 distinct programs. Remove one before adding more.');compile(r.code);lineup.push({name:r.name,code:r.code,kind,qty:1,key:'custom-'+ ++seq});if(render)renderLineup()}
-$('stockLineup').onclick=()=>{lineup=presetLineup();$('quickSize').value=countRobots(lineup);renderLineup();$('setup-status').textContent='Restored one of each default bot.';};
+$('stockLineup').onclick=()=>{lineup=presetLineup();$('quickSize').value=countRobots(lineup);renderLineup();$('setup-status').textContent='Restored six default starters. SharpShooter is optional.';};
 function chooseSeed(){entrySeed=$('randomSeed').checked?newGameSeed(entrySeed):normalizeSeed($('massSeed').value);$('massSeed').value=entrySeed;$('matchSeedLabel').textContent='Seed '+entrySeed;return entrySeed}
 $('randomSeed').onchange=()=>{$('massSeed').disabled=$('randomSeed').checked};
 function showSettings(open){
@@ -106,5 +106,5 @@ $('massStep').onclick=()=>{if(soundOn)sound.unlock();worker?.postMessage({type:'
 $('massReset').onclick=()=>{if(entries){chooseSeed();launch()}};
 $('massRate').onchange=()=>{if(Number($('massRate').value)!==1)sound.setRunning(false);worker?.postMessage({type:'rate',rate:Number($('massRate').value)})};
 $('massExport').onclick=()=>worker?.postMessage({type:'result'});
-populateOptions($('presetChoice'),BOT_CATALOG.map((p,index)=>[String(index),p.name]));
+populateOptions($('presetChoice'),BOT_CATALOG.map((p,index)=>[String(index),p.name==='SharpShooter'?'SharpShooter (optional)':p.name]));
 renderLineup();entries=expandLineup(lineup);chooseSeed();launch();
