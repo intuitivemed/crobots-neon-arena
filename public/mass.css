@@ -129,3 +129,10 @@
 @media(max-width:880px){.arena-first .arena-layout{grid-template-columns:minmax(0,1fr);gap:9px}.arena-first .arena-primary{padding:8px}.arena-first .mass-kpis>div{min-width:52px;padding:3px 6px}.arena-legend{gap:9px;padding:6px 0 2px;font-size:9px}.arena-first .mass-rank{max-height:unset;grid-template-columns:repeat(2,minmax(0,1fr))}.roster-card{padding:6px}.roster-top strong{font-size:12px}.roster-score{font-size:9px}.roster-meters{gap:5px}.arena-first .arena-standings{padding:10px}.arena-first .standings-head h2{font-size:18px}.arena-first .compact-head h1{font-size:19px}}
 @media(max-width:360px){.arena-first .mass-rank{grid-template-columns:1fr}}
 .unlimited-badge{display:inline-block;margin-left:8px;border:1px solid #68c2ff65;border-radius:4px;padding:1px 5px;font:700 9px ui-monospace,monospace;color:#9bd6ff;letter-spacing:.04em;white-space:nowrap}
+
+/* Decorative WebGL scene behind the unchanged canvas HUD and pointer controls. */
+.mass-viewport #premiumCanvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+.mass-viewport #massCanvas{z-index:1}
+.mass-viewport.premium-active #massCanvas{background:transparent}
+.render-choice{display:flex;align-items:center;gap:10px;color:#a5b9c7;font-size:12px;flex-wrap:wrap}
+.render-choice select{background:#0a1221;border:1px solid #395063;border-radius:5px;color:#d0e2ee;padding:8px;max-width:100%}
